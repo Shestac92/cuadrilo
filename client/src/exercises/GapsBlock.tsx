@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { t } from '../i18n';
 import { AnswerKey, keyText } from './AnswerKey';
 import { Celebration, type ItemState } from './Exercise';
+import { fitGapsState, setFitted } from './savedState';
 import { useBlockState } from './sync';
 import { gapsOf, matches, parseGapText } from './text';
 import { useViewMode } from './viewMode';
@@ -27,10 +28,14 @@ const setAt = <T,>(list: T[], index: number, value: T) => list.map((v, i) => (i 
 export function GapsBlock({ id, text }: { id: string; text: string }) {
   const paragraphs = useMemo(() => parseGapText(text), [text]);
   const gaps = useMemo(() => gapsOf(paragraphs), [paragraphs]);
-  const [state, setState, readOnly] = useBlockState<GapsState>(id, () => ({
+  const [saved, setSaved, readOnly] = useBlockState<GapsState>(id, () => ({
     values: gaps.map(() => ''),
     states: gaps.map(() => null),
   }));
+  // The saved state may be of the text as it was before an edit.
+  const fit = (old: GapsState) => fitGapsState(old, gaps.length);
+  const state = fit(saved);
+  const setState = setFitted(setSaved, fit);
   // What is in the inputs right now, finished or not.
   const [drafts, setDrafts] = useState<string[]>(() => state.values);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);

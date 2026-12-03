@@ -6,7 +6,7 @@
 
 - **Sending.** Every change is the block's full state: `PUT /api/lessons/:id/states/:blockId`. An essay draft goes at most once a second. The server forwards the answer to the teacher (socket), then saves it.
 - **Order** is kept by the client (`client/src/exercises/sync.tsx`): one request in flight per block, a newer state replaces a waiting one. Network errors, 5xx and 429 are retried with a growing pause. Requests are `keepalive`; when a page closes, waiting drafts go out at once.
-- **No statuses.** The widget shows right answers green and wrong ones red; the teacher looks at it. The student declares "done" only for homework, by submitting it. The initial state is saved too (the teacher sees, for example, the shuffled word bank).
+- **No statuses.** The widget shows right answers green and wrong ones red; the teacher looks at it. The student declares "done" only for homework, by submitting it. Nothing is saved for a block the student has not touched: its starting state, shuffled order included, is the same for everyone ([Block synchronisation](exercises.md#block-synchronisation)).
 - After a reload answers are restored (`GET /api/lessons/:id/states`).
 
 There are no results pages: the teacher watches answers live on the class page.

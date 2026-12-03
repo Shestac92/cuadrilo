@@ -17,17 +17,13 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { ActionIcon, Tooltip } from '@mantine/core';
 import { IconCheck, IconGripVertical } from '@tabler/icons-react';
+import { useState } from 'react';
 import { t } from '../i18n';
-import { Celebration, type ItemState } from './Exercise';
+import { Celebration } from './Exercise';
+import { fitSequenceState, type SequenceState } from './savedState';
 import { useBlockState } from './sync';
-import { normalize, shuffle } from './text';
+import { normalize, seededRandom, shuffle } from './text';
 import { useViewMode } from './viewMode';
-
-interface SequenceState {
-  /** Item indexes (as strings: dnd ids) in the student's order. */
-  order: string[];
-  state: ItemState;
-}
 
 /**
  * Whole sentences or lines of a dialogue to put in order. `items` are given in
@@ -40,15 +36,16 @@ export function SequenceBlock({ id, items }: { id: string; items: string[] }) {
   const sameText = (a: string[], b: string[]) =>
     a.every((index, i) => normalize(items[Number(index)]) === normalize(items[Number(b[i])]));
 
-  const [{ order, state }, setState, readOnly, hasState] = useBlockState<SequenceState>(id, () => ({
-    order: shuffle(rightOrder, sameText),
+  const [initial] = useState<SequenceState>(() => ({
+    order: shuffle(rightOrder, sameText, seededRandom(id)),
     state: null,
   }));
+  const [saved, setState, readOnly] = useBlockState<SequenceState>(id, () => initial);
+  // The saved state may be of the exercise as it was before an edit.
+  const fit = (s: SequenceState) => fitSequenceState(s, initial);
+  const { order, state } = fit(saved);
   const locked = readOnly || state === 'ok';
   const teacherView = useViewMode() === 'teacher';
-  // The teacher sees the student's order, or the right one when there is none; each line with its right number.
-  const shown = teacherView && !hasState ? rightOrder : order;
-
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -56,23 +53,27 @@ export function SequenceBlock({ id, items }: { id: string; items: string[] }) {
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     // A moved line unchecks the order again.
-    setState((s) => ({
-      order: arrayMove(s.order, s.order.indexOf(String(active.id)), s.order.indexOf(String(over.id))),
-      state: null,
-    }));
+    setState((old) => {
+      const s = fit(old);
+      return {
+        order: arrayMove(s.order, s.order.indexOf(String(active.id)), s.order.indexOf(String(over.id))),
+        state: null,
+      };
+    });
   };
 
   return (
     <div className="ex-sequence ex-interactive">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={order} strategy={verticalListSortingStrategy} disabled={locked}>
-          <ol className={`sequence-list ${state ?? ''} ${teacherView && !hasState ? 'key' : ''}`}>
-            {shown.map((index) => (
+          <ol className={`sequence-list ${state ?? ''}`}>
+            {order.map((index) => (
               <SequenceItem
                 key={index}
                 id={index}
                 text={items[Number(index)]}
                 locked={locked}
+                // The teacher's view: the student's order (the starting one until they move), each line with its right number.
                 rightNumber={teacherView ? Number(index) + 1 : undefined}
               />
             ))}
@@ -88,7 +89,12 @@ export function SequenceBlock({ id, items }: { id: string; items: string[] }) {
               size="lg"
               radius="xl"
               aria-label={t('exercise.checkOrder')}
-              onClick={() => setState((s) => ({ ...s, state: sameText(s.order, rightOrder) ? 'ok' : 'bad' }))}
+              onClick={() =>
+                setState((old) => {
+                  const s = fit(old);
+                  return { ...s, state: sameText(s.order, rightOrder) ? 'ok' : 'bad' };
+                })
+              }
             >
               <IconCheck size={18} />
             </ActionIcon>

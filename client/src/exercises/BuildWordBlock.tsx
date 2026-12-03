@@ -8,11 +8,11 @@ import { t } from '../i18n';
 import { Celebration, type ItemState } from './Exercise';
 import { PlacementArea, type Word, WordChip, type WordDnd } from './placement';
 import { useBlockState } from './sync';
-import { shuffle } from './text';
+import { seededRandom, shuffle } from './text';
 import { useViewMode } from './viewMode';
 
 interface WordState {
-  /** The letters in their shuffled order (id: `<word>-<n>`, n = the place in the word), so the teacher sees the same pool. */
+  /** The letters in their shuffled order (id: `<word>-<n>`, n = the place in the word). */
   letters: Word[];
   /** Letter id in each cell. */
   placed: (string | null)[];
@@ -28,13 +28,13 @@ const poolId = (word: number) => `pool-${word}`;
 const cellId = (word: number, cell: number) => `cell-${word}-${cell}`;
 const wordOf = (letterId: string) => Number(letterId.split('-')[0]);
 
-const freshWord = (text: string, word: number): WordState => {
+const freshWord = (text: string, word: number, seed: string): WordState => {
   const letters = wordLetters(text)
     .flat()
     .map((letter, i) => ({ id: `${word}-${i}`, text: letter }));
   return {
     // Never the word itself.
-    letters: shuffle(letters, (a, b) => a.every((l, i) => l.text === b[i].text)),
+    letters: shuffle(letters, (a, b) => a.every((l, i) => l.text === b[i].text), seededRandom(seed)),
     placed: letters.map(() => null),
     result: null,
   };
@@ -49,11 +49,11 @@ const freshWord = (text: string, word: number): WordState => {
  * optional hint (e.g. the word in the student's language) is above the pool.
  *
  * The teacher's view is read-only: the right word at once, in grey cells, and
- * under it what the student has built (if the student has started).
+ * under it the student's pool and cells.
  */
 export function BuildWordBlock({ id, words }: { id: string; words: { text: string; hint?: string }[] }) {
-  const fresh = useMemo(() => words.map((word, w) => freshWord(word.text, w)), [words]);
-  const [state, setState, readOnly, hasState] = useBlockState<BuildState>(id, () => ({ words: fresh }));
+  const fresh = useMemo(() => words.map((word, w) => freshWord(word.text, w, `${id}:${w}`)), [id, words]);
+  const [state, setState, readOnly] = useBlockState<BuildState>(id, () => ({ words: fresh }));
 
   // A saved state of a word that was edited since (another number of letters) starts again.
   const wordAt = (s: BuildState, w: number): WordState => {
@@ -150,48 +150,46 @@ export function BuildWordBlock({ id, words }: { id: string; words: { text: strin
                   ))}
                 </div>
               )}
-              {(!teacherView || hasState) && (
-                <div className="letters-board">
-                  <LetterPool word={w} letters={letters} placed={placed} placement={dnd} />
-                  <div className="letters-divider" />
-                  <div className="letters-row">
-                    {groups.map((group, g) => (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: the letters of the word, never reordered.
-                      <span key={g} className="letters-group">
-                        {group.map(() => {
-                          const index = cell++;
-                          return (
-                            <LetterCell
-                              key={index}
-                              word={w}
-                              index={index}
-                              letter={letterById(placed[index])}
-                              result={result}
-                              locked={locked}
-                              placement={dnd}
-                            />
-                          );
-                        })}
-                      </span>
-                    ))}
-                    {!locked && (
-                      <Tooltip label={t('exercise.check')}>
-                        <ActionIcon
-                          variant="filled"
-                          color={result === 'bad' ? 'red' : undefined}
-                          size="lg"
-                          radius="xl"
-                          aria-label={t('exercise.checkWord', { n: w + 1 })}
-                          disabled={placed.some((letterId) => letterId === null)}
-                          onClick={() => check(w)}
-                        >
-                          <IconCheck size={18} />
-                        </ActionIcon>
-                      </Tooltip>
-                    )}
-                  </div>
+              <div className="letters-board">
+                <LetterPool word={w} letters={letters} placed={placed} placement={dnd} />
+                <div className="letters-divider" />
+                <div className="letters-row">
+                  {groups.map((group, g) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the letters of the word, never reordered.
+                    <span key={g} className="letters-group">
+                      {group.map(() => {
+                        const index = cell++;
+                        return (
+                          <LetterCell
+                            key={index}
+                            word={w}
+                            index={index}
+                            letter={letterById(placed[index])}
+                            result={result}
+                            locked={locked}
+                            placement={dnd}
+                          />
+                        );
+                      })}
+                    </span>
+                  ))}
+                  {!locked && (
+                    <Tooltip label={t('exercise.check')}>
+                      <ActionIcon
+                        variant="filled"
+                        color={result === 'bad' ? 'red' : undefined}
+                        size="lg"
+                        radius="xl"
+                        aria-label={t('exercise.checkWord', { n: w + 1 })}
+                        disabled={placed.some((letterId) => letterId === null)}
+                        onClick={() => check(w)}
+                      >
+                        <IconCheck size={18} />
+                      </ActionIcon>
+                    </Tooltip>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           );
         })}

@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 
 import { homeworkClassSession } from './202611201200_homework_class_session';
+import { untouchedShuffledStates } from './202612030900_untouched_shuffled_states';
 
 /**
  * Changes to a database made after the baseline: the schema and the lesson
@@ -35,7 +36,7 @@ export interface Migration {
 /** Recorded when a database is first seen by the migrations: everything in db.ts is already there. */
 export const BASELINE_ID = 'baseline';
 
-export const MIGRATIONS: Migration[] = [homeworkClassSession];
+export const MIGRATIONS: Migration[] = [homeworkClassSession, untouchedShuffledStates];
 
 /** Applies the migrations that the database has not had yet; returns how many ran. */
 export function migrate(db: DatabaseSync, migrations: Migration[]): number {

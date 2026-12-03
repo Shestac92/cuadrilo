@@ -3,16 +3,11 @@ import { ActionIcon, Checkbox, Radio, Tooltip } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { t } from '../i18n';
 import { Celebration, type ItemState } from './Exercise';
+import { type ChoiceState, fitChoiceState } from './savedState';
 import { useBlockState } from './sync';
 import { useViewMode } from './viewMode';
 
 type Question = BlockOf<'choice'>['questions'][number];
-
-interface ChoiceState {
-  /** Indexes of the options the student picked, per question. */
-  picks: number[][];
-  states: ItemState[];
-}
 
 const rightOptions = (question: Question) =>
   question.options.flatMap((option, index) => (option.correct ? [index] : []));
@@ -26,11 +21,14 @@ const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((
  * the answer away). A right answer locks green, a wrong one stays editable.
  */
 export function ChoiceBlock({ id, questions }: { id: string; questions: Question[] }) {
-  const [state, setState, readOnly] = useBlockState<ChoiceState>(id, () => ({
+  const [saved, setState, readOnly] = useBlockState<ChoiceState>(id, () => ({
     picks: questions.map(() => []),
     states: questions.map(() => null),
   }));
-  const { picks, states } = state;
+  // The saved state may be of the questions as they were before an edit.
+  const optionCounts = questions.map((question) => question.options.length);
+  const fit = (state: ChoiceState) => fitChoiceState(state, optionCounts);
+  const { picks, states } = fit(saved);
   const teacherView = useViewMode() === 'teacher';
 
   /** The option's text; in the teacher's view the right ones are marked. */
@@ -49,10 +47,14 @@ export function ChoiceBlock({ id, questions }: { id: string; questions: Question
     sameSet(picked, rightOptions(questions[row])) ? 'ok' : 'bad';
 
   const pickOne = (row: number, option: number) =>
-    setState((s) => ({ picks: setRow(s.picks, row, [option]), states: setRow(s.states, row, verdict(row, [option])) }));
+    setState((old) => {
+      const s = fit(old);
+      return { picks: setRow(s.picks, row, [option]), states: setRow(s.states, row, verdict(row, [option])) };
+    });
 
   const toggle = (row: number, option: number) =>
-    setState((s) => {
+    setState((old) => {
+      const s = fit(old);
       const picked = s.picks[row].includes(option)
         ? s.picks[row].filter((index) => index !== option)
         : [...s.picks[row], option];
@@ -60,7 +62,11 @@ export function ChoiceBlock({ id, questions }: { id: string; questions: Question
       return { picks: setRow(s.picks, row, picked), states: setRow(s.states, row, null) };
     });
 
-  const check = (row: number) => setState((s) => ({ ...s, states: setRow(s.states, row, verdict(row, s.picks[row])) }));
+  const check = (row: number) =>
+    setState((old) => {
+      const s = fit(old);
+      return { ...s, states: setRow(s.states, row, verdict(row, s.picks[row])) };
+    });
 
   return (
     <div className="ex-choice ex-interactive">

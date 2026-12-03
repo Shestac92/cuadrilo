@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { keyText } from './AnswerKey';
 import { Celebration } from './Exercise';
-import { initialPlacement, PlacementArea, usePlacement, WordBank, WordSlot } from './placement';
+import { initialPlacement, PlacementArea, type PlacementState, usePlacement, WordBank, WordSlot } from './placement';
+import { fitPlacementState, setFitted } from './savedState';
 import { useBlockState } from './sync';
-import { shuffle } from './text';
+import { seededRandom, shuffle } from './text';
 import { useViewMode } from './viewMode';
 
 interface Pair {
@@ -20,15 +21,24 @@ interface Pair {
  */
 export function MatchBlock({ id, pairs, distractors = [] }: { id: string; pairs: Pair[]; distractors?: string[] }) {
   const slots = useMemo(() => pairs.map((pair) => ({ answers: [pair.right] })), [pairs]);
-  const [state, setState, readOnly] = useBlockState(id, () =>
+  const [initial] = useState(() =>
     initialPlacement(
       pairs.length,
-      shuffle([
-        ...pairs.map((pair, i) => ({ id: `r${i}`, text: pair.right })),
-        ...distractors.map((d, i) => ({ id: `d${i}`, text: d })),
-      ]),
+      shuffle(
+        [
+          ...pairs.map((pair, i) => ({ id: `r${i}`, text: pair.right })),
+          ...distractors.map((d, i) => ({ id: `d${i}`, text: d })),
+        ],
+        undefined,
+        seededRandom(id),
+      ),
     ),
   );
+  const [saved, setSaved, readOnly] = useBlockState(id, () => initial);
+  // The saved state may be of the exercise as it was before an edit.
+  const fit = (old: PlacementState) => fitPlacementState(old, initial);
+  const state = fit(saved);
+  const setState = setFitted(setSaved, fit);
   const placement = usePlacement(slots, state, setState, readOnly);
   const teacherView = useViewMode() === 'teacher';
   // Bank words that belong to no pair (ids from the initial state above).

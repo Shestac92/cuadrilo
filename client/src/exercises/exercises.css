@@ -2270,10 +2270,6 @@
   text-align: center;
 }
 
-.sequence-list.key .sequence-item {
-  color: var(--muted);
-}
-
 /* The right word of a build-word exercise, and the sort exercise's right words: grey. */
 .letters-row.key .word-chip,
 .word-chip.ghost {

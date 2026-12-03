@@ -3,6 +3,7 @@ import { Button } from '@mantine/core';
 import { t } from '../i18n';
 import { AnswerKey } from './AnswerKey';
 import { Celebration, type ItemState } from './Exercise';
+import { fitTrueFalseState, setFitted } from './savedState';
 import { useBlockState } from './sync';
 import { useViewMode } from './viewMode';
 
@@ -19,11 +20,14 @@ interface TrueFalseState {
  * answered: a right answer locks green, a wrong one stays and can be changed.
  */
 export function TrueFalseBlock({ id, statements }: { id: string; statements: Statement[] }) {
-  const [state, setState, readOnly] = useBlockState<TrueFalseState>(id, () => ({
+  const [saved, setSaved, readOnly] = useBlockState<TrueFalseState>(id, () => ({
     answers: statements.map(() => null),
     states: statements.map(() => null),
   }));
-  const { answers, states } = state;
+  // The saved state may be of the statements as they were before an edit.
+  const fit = (old: TrueFalseState) => fitTrueFalseState(old, statements.length);
+  const { answers, states } = fit(saved);
+  const setState = setFitted(setSaved, fit);
   const teacherView = useViewMode() === 'teacher';
 
   const setRow = <T,>(list: T[], row: number, value: T) => list.map((old, r) => (r === row ? value : old));

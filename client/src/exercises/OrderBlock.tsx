@@ -19,16 +19,11 @@ import { ActionIcon, Text, Tooltip } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useState } from 'react';
 import { t } from '../i18n';
-import { Celebration, type ItemState } from './Exercise';
+import { Celebration } from './Exercise';
+import { fitOrderState, type OrderState } from './savedState';
 import { useBlockState } from './sync';
-import { normalize, shuffle } from './text';
+import { normalize, seededRandom, shuffle } from './text';
 import { useViewMode } from './viewMode';
-
-interface OrderState {
-  /** Word ids of each sentence in the student's order. */
-  orders: string[][];
-  states: ItemState[];
-}
 
 interface Sentence {
   /** Opening ¿ / ¡, shown fixed so they don't give away the first word. */
@@ -60,24 +55,30 @@ export function OrderBlock({ id, sentences }: { id: string; sentences: { text: s
   const sameText = (a: string[], b: string[]) => a.every((id, i) => normalize(textOf(id)) === normalize(textOf(b[i])));
 
   // Every reorder is part of the state, so the teacher sees the sentence being built.
-  const [state, setState, readOnly, hasState] = useBlockState<OrderState>(id, () => ({
-    orders: correctIds.map((ids) => shuffle(ids, sameText)),
+  const [initial] = useState<OrderState>(() => ({
+    orders: correctIds.map((ids, row) => shuffle(ids, sameText, seededRandom(`${id}:${row}`))),
     states: parsed.map(() => null),
   }));
-  const { orders, states } = state;
+  const [saved, setState, readOnly] = useBlockState<OrderState>(id, () => initial);
+  // The saved state may be of the exercise as it was before an edit.
+  const fit = (state: OrderState) => fitOrderState(state, initial);
+  const { orders, states } = fit(saved);
   const teacherView = useViewMode() === 'teacher';
 
   const setRow = <T,>(list: T[], row: number, value: T) => list.map((old, r) => (r === row ? value : old));
 
   const reorder = (row: number, ids: string[]) =>
     // A moved sentence is unchecked again.
-    setState((s) => ({ orders: setRow(s.orders, row, ids), states: setRow(s.states, row, null) }));
+    setState((old) => {
+      const s = fit(old);
+      return { orders: setRow(s.orders, row, ids), states: setRow(s.states, row, null) };
+    });
 
   const check = (row: number) =>
-    setState((s) => ({
-      ...s,
-      states: setRow(s.states, row, sameText(s.orders[row], correctIds[row]) ? 'ok' : 'bad'),
-    }));
+    setState((old) => {
+      const s = fit(old);
+      return { ...s, states: setRow(s.states, row, sameText(s.orders[row], correctIds[row]) ? 'ok' : 'bad') };
+    });
 
   return (
     <div className="ex-order ex-interactive">
@@ -91,7 +92,7 @@ export function OrderBlock({ id, sentences }: { id: string; sentences: { text: s
             {/* The number is always on its own line above the sentence (never beside it, however the words wrap). */}
             <span className="order-number">{row + 1}.</span>
             <div className="order-row">
-              {/* The teacher's view: the right sentence at once, in grey; the student's own order (if any) under it. */}
+              {/* The teacher's view: the right sentence at once, in grey; the student's order under it. */}
               {teacherView && (
                 <div className="order-words key" title={t('viewMode.rightAnswer')}>
                   {sentence.start && <span className="order-punct">{sentence.start}</span>}
@@ -104,17 +105,15 @@ export function OrderBlock({ id, sentences }: { id: string; sentences: { text: s
                   {sentence.end && <span className="order-punct">{sentence.end}</span>}
                 </div>
               )}
-              {(!teacherView || hasState) && (
-                <SortableRow
-                  ids={orders[row]}
-                  textOf={textOf}
-                  start={sentence.start}
-                  end={sentence.end}
-                  locked={locked}
-                  state={itemState ?? ''}
-                  onChange={(ids) => reorder(row, ids)}
-                />
-              )}
+              <SortableRow
+                ids={orders[row]}
+                textOf={textOf}
+                start={sentence.start}
+                end={sentence.end}
+                locked={locked}
+                state={itemState ?? ''}
+                onChange={(ids) => reorder(row, ids)}
+              />
               {!locked && (
                 <Tooltip label={t('exercise.check')}>
                   <ActionIcon

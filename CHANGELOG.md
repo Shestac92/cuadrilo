@@ -12,8 +12,14 @@ All notable changes to Cuadrilo are written here. The format follows [Keep a Cha
 
 ### Changed
 
+- Shuffled exercises (sentences or words in order, word building, drag-the-words, matching, sorting) start in the same order for the teacher and every student, so a group can work through them together. Nothing is saved for an exercise a student has not touched; an update removes the untouched answers saved before (lists moved but never checked included).
 - When a teacher changes the platform's theme, it changes at once on every open page, the students' too, without a reload.
 - The notice for browsers that are too old now asks the browser for its engine, version and system instead of waiting for the page to load, so people on a slow connection no longer see it by mistake. On iPhone and iPad it asks to update iOS.
+
+### Fixed
+
+- The lesson page no longer turns blank for a student with a saved answer in an exercise edited since: word order (a sentence or a word added), order of lines (a line removed) and tests (a question added).
+- Editing an exercise no longer breaks saved answers: gaps, dropdowns and statements added since can be answered, and words added since appear in the bank of drag-the-words, matching and sorting.
 
 ## [0.1.0] - 2026-11-24
 

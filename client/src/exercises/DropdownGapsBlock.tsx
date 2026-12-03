@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { t } from '../i18n';
 import { AnswerKey } from './AnswerKey';
 import { Celebration, type ItemState } from './Exercise';
+import { fitDropdownState, setFitted } from './savedState';
 import { useBlockState } from './sync';
 import { type DropdownPart, matches, parseDropdownText } from './text';
 import { useViewMode } from './viewMode';
@@ -22,11 +23,18 @@ const setAt = <T,>(list: T[], index: number, value: T) => list.map((v, i) => (i 
  */
 export function DropdownGapsBlock({ id, text }: { id: string; text: string }) {
   const paragraphs = useMemo(() => parseDropdownText(text), [text]);
-  const gapCount = useMemo(() => paragraphs.flat().filter((part) => part.kind === 'gap').length, [paragraphs]);
-  const [state, setState, readOnly] = useBlockState<DropdownGapsState>(id, () => ({
-    values: Array.from({ length: gapCount }, () => ''),
-    states: Array.from({ length: gapCount }, () => null),
+  const options = useMemo(
+    () => paragraphs.flat().flatMap((part) => (part.kind === 'gap' ? [part.options] : [])),
+    [paragraphs],
+  );
+  const [saved, setSaved, readOnly] = useBlockState<DropdownGapsState>(id, () => ({
+    values: options.map(() => ''),
+    states: options.map(() => null),
   }));
+  // The saved state may be of the text as it was before an edit.
+  const fit = (old: DropdownGapsState) => fitDropdownState(old, options);
+  const state = fit(saved);
+  const setState = setFitted(setSaved, fit);
 
   const teacherView = useViewMode() === 'teacher';
 
@@ -71,7 +79,7 @@ export function DropdownGapsBlock({ id, text }: { id: string; text: string }) {
           })}
         </p>
       ))}
-      <Celebration blockId={id} done={gapCount > 0 && state.states.every((s) => s === 'ok')} />
+      <Celebration blockId={id} done={options.length > 0 && state.states.every((s) => s === 'ok')} />
     </div>
   );
 }

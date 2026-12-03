@@ -27,7 +27,7 @@ Every answer is checked at once: right turns green and locks, wrong turns red an
 One of three modes per exercise (`client/src/exercises/viewMode.ts`, `client/src/lesson/exerciseModes.tsx`), chosen with a switch in the exercise header (shown only where more than one is allowed) and never saved:
 
 - **student:** as the student sees it. A teacher has it only in the editor's "Vista previa".
-- **teacher** ("con respuestas"): read-only; the teacher's default on the class page, in the lesson view and in homework review. Every block shows the key in grey and the student's answer (green / red) if there is one. Nothing is sent or saved (`useBlockState` returns the block read-only; `hasState` says whether there is a student's state).
+- **teacher** ("con respuestas"): read-only; the teacher's default on the class page, in the lesson view and in homework review. Every block shows the key in grey and the student's answer (green / red) if there is one. Nothing is sent or saved (`useBlockState` returns the block read-only). Until the student changes a block, it shows the block's starting state: a shuffled one in the same order the student sees (a `SequenceBlock` line carries its right number).
 - **edit:** the exercise's forms (`ExerciseForms`) in the class and the lesson view, saved as in the editor (`useLessonDocument`). Students see the change after a reload and are told by `lessonUpdated`.
 
 The teacher's comment under a block works in every mode.
@@ -36,6 +36,9 @@ The teacher's comment under a block works in every mode.
 
 `client/src/exercises/sync.tsx`: every interactive block keeps its whole state in `useBlockState(id, …)`.
 
+- **Saved answers outlive edits** (`exercises/savedState.ts`): in a word order, a sentence that was added, or whose number of words changed, starts again; in a test, an added question or one whose picked option is gone is unanswered; in gaps, dropdowns and true or false, an added item is empty; the others keep the answer. Where words are dragged (gaps, matching, groups), added words join the bank and the placed ones that are still there stay. An order of lines starts again when a line was added or removed.
+- **Shuffles are the same for everyone.** Whatever starts shuffled (`BuildWordBlock`, `DragGapsBlock`, `MatchBlock`, `SortBlock`, `OrderBlock`, `SequenceBlock`) is shuffled with `seededRandom` of the block's id (`exercises/text.ts`; plus the row for each word or sentence), so the teacher and all students of a group start from one order without it being saved. Editing the text of an item keeps the order; adding or removing one gives another. A state saved earlier keeps its own order.
+- The initial state is never sent: nothing is saved for a block the student has not touched.
 - For a student every change is sent whole ([Student answers](answers-and-homework.md#student-answers)): a gap on Enter or blur, dragging and word order on every move, an essay at most once a second.
 - For the teacher on the class page the same components are read-only; a new state redraws only its own block.
 

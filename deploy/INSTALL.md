@@ -128,7 +128,7 @@ APP_LANG=es
 TRANSLATION_LANG=ru
 PLATFORM_NAME="Name of your platform"
 CONTROLLER_NAME="Teacher or school name"
-CONTROLLER_CONTACT=teacher@example.com
+CONTROLLER_CONTACT="teacher@example.com"
 HOST_NAME="Hosting company name"
 HOSTING_COUNTRY="Country of the server"
 EOF

@@ -1,22 +1,17 @@
 import { useDroppable } from '@dnd-kit/core';
 
+import { useState } from 'react';
 import { t } from '../i18n';
 import { Celebration } from './Exercise';
 import { BANK, PlacementArea, type Word, WordBank, WordChip, type WordDnd } from './placement';
+import { fitSortState, type SortState, setFitted } from './savedState';
 import { useBlockState } from './sync';
-import { shuffle } from './text';
+import { seededRandom, shuffle } from './text';
 import { useViewMode } from './viewMode';
 
 interface Group {
   title: string;
   items: string[];
-}
-
-/** The whole state of the block (synced as is): the shuffled words and the group each one was put into. */
-interface SortState {
-  words: Word[];
-  /** Word id → group index; a word not listed is still in the bank. */
-  placed: Record<string, number>;
 }
 
 const GROUP = 'group-';
@@ -32,10 +27,19 @@ const rightGroup = (id: string) => Number(id.slice(0, id.indexOf('-')));
  * id, so the same word in two groups is two words.
  */
 export function SortBlock({ id, groups }: { id: string; groups: Group[] }) {
-  const [state, setState, readOnly, hasState] = useBlockState<SortState>(id, () => ({
-    words: shuffle(groups.flatMap((group, g) => group.items.map((text, i): Word => ({ id: wordId(g, i), text })))),
+  const [initial] = useState<SortState>(() => ({
+    words: shuffle(
+      groups.flatMap((group, g) => group.items.map((text, i): Word => ({ id: wordId(g, i), text }))),
+      undefined,
+      seededRandom(id),
+    ),
     placed: {},
   }));
+  const [saved, setSaved, readOnly] = useBlockState<SortState>(id, () => initial);
+  // The saved state may be of the exercise as it was before an edit.
+  const fit = (old: SortState) => fitSortState(old, initial, groups.length);
+  const state = fit(saved);
+  const setState = setFitted(setSaved, fit);
 
   const teacherView = useViewMode() === 'teacher';
 
@@ -71,7 +75,7 @@ export function SortBlock({ id, groups }: { id: string; groups: Group[] }) {
   return (
     <div className="ex-sort ex-interactive">
       <PlacementArea placement={placement}>
-        {(!teacherView || hasState) && <WordBank placement={placement} />}
+        <WordBank placement={placement} />
         <div className="sort-groups">
           {groups.map((group, g) => (
             <SortGroup

@@ -23,8 +23,9 @@ import { useViewMode } from './viewMode';
  *
  * Every interactive block keeps its whole state in useBlockState(id, …):
  * - outside a sync provider it is plain local state;
- * - on the student's page (StudentSync) every change sends the full state of
- *   the block to the server (PUT …/states/:blockId, server/src/answers.ts),
+ * - on the student's page (StudentSync) every change (not the initial state,
+ *   which everyone computes the same) sends the full state of the block to the
+ *   server (PUT …/states/:blockId, server/src/answers.ts),
  *   retried until saved;
  * - on the teacher's page (TeacherSync) the block is read-only and shows the
  *   student's state; an update re-renders only that block.
@@ -59,15 +60,16 @@ const SyncContext = createContext<SyncContextValue | null>(null);
 const noSubscribe = () => () => {};
 
 /**
- * State of one block. Returns [state, setState, readOnly, hasState]; readOnly is
- * true on the teacher's page, hasState is false there while there is no state of
- * the student's to show (the state is then the block's initial one). `throttleMs` decides per state how soon it is sent.
+ * State of one block. Returns [state, setState, readOnly]; readOnly is true on
+ * the teacher's page, where the state is the block's initial one until the student
+ * changes it. So `init` must give the same result for everyone (shuffles are
+ * seeded). `throttleMs` decides per state how soon it is sent.
  */
 export function useBlockState<S>(
   blockId: string,
   init: () => S,
   throttleMs: (state: S) => number = () => 0,
-): [S, Dispatch<SetStateAction<S>>, boolean, boolean] {
+): [S, Dispatch<SetStateAction<S>>, boolean] {
   const sync = useContext(SyncContext);
   // The teacher's view never answers, with or without a student's states to show (the lesson's preview).
   const viewMode = useViewMode();
@@ -83,11 +85,10 @@ export function useBlockState<S>(
   );
   const remote = useSyncExternalStore(subscribe, () => store?.get(blockId) as S | undefined);
 
-  // Student: every state, the initial one included (the teacher needs e.g. the
-  // shuffled word bank before the first answer); not a state that is already
-  // saved (restored when the page opened, or after another chapter).
+  // Student: every change. Not the state the block started with: the saved one
+  // (restored when the page opened, or after another chapter), or the initial
+  // one, so nothing is kept for a block the student has not touched.
   const report = sync?.mode === 'student' ? sync.report : undefined;
-  const latest = sync?.latest;
   const [restored] = useState(() => local);
   // Often a new function on every render: the latest one is read when a state goes out.
   const throttleOf = useRef(throttleMs);
@@ -95,12 +96,12 @@ export function useBlockState<S>(
     throttleOf.current = throttleMs;
   });
   useEffect(() => {
-    if (local === restored && latest?.has(blockId)) return;
+    if (local === restored) return;
     report?.(blockId, local, throttleOf.current(local));
-  }, [report, latest, restored, blockId, local]);
+  }, [report, restored, blockId, local]);
 
-  if (teacherView) return [remote ?? fallback, () => {}, true, remote !== undefined];
-  return [local, setLocal, false, true];
+  if (teacherView) return [remote ?? fallback, () => {}, true];
+  return [local, setLocal, false];
 }
 
 /**

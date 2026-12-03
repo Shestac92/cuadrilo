@@ -1,0 +1,539 @@
+{
+  "blocks": [
+    {
+      "id": "ex-un-una-gaps",
+      "type": "gaps"
+    },
+    {
+      "id": "ex-cocina-essay",
+      "type": "essay"
+    },
+    {
+      "id": "ex-el-la-drag",
+      "type": "drag-gaps"
+    },
+    {
+      "id": "ex-escucha-gaps",
+      "type": "gaps"
+    },
+    {
+      "id": "ex-pares-match",
+      "type": "match"
+    },
+    {
+      "id": "ex-orden-order",
+      "type": "order"
+    },
+    {
+      "id": "ex-video-essay",
+      "type": "essay"
+    },
+    {
+      "id": "ex-test-choice",
+      "type": "choice"
+    },
+    {
+      "id": "ex-vf-true-false",
+      "type": "true-false"
+    },
+    {
+      "id": "ex-dialogo-sequence",
+      "type": "sequence"
+    },
+    {
+      "id": "ex-sort",
+      "type": "sort"
+    },
+    {
+      "id": "ex-build-word",
+      "type": "build-word"
+    }
+  ],
+  "states": [
+    {
+      "student": "ana",
+      "blockId": "ex-cocina-essay",
+      "state": {
+        "text": ""
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-dialogo-sequence",
+      "state": {
+        "order": ["0", "2", "1", "3"],
+        "state": null
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-el-la-drag",
+      "state": {
+        "words": [
+          {
+            "id": "d1",
+            "text": "una"
+          },
+          {
+            "id": "d0",
+            "text": "un"
+          },
+          {
+            "id": "w2",
+            "text": "la"
+          },
+          {
+            "id": "w0",
+            "text": "El"
+          },
+          {
+            "id": "w3",
+            "text": "Los"
+          },
+          {
+            "id": "w1",
+            "text": "Las"
+          }
+        ],
+        "placed": [null, null, null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-escucha-gaps",
+      "state": {
+        "values": ["", "", "", "", ""],
+        "states": [null, null, null, null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-orden-order",
+      "state": {
+        "orders": [
+          ["0-2", "0-1", "0-0", "0-4", "0-5", "0-3"],
+          ["1-1", "1-0", "1-2", "1-3"],
+          ["2-1", "2-5", "2-2", "2-3", "2-4", "2-0"]
+        ],
+        "states": [null, null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-pares-match",
+      "state": {
+        "words": [
+          {
+            "id": "r2",
+            "text": "los"
+          },
+          {
+            "id": "r0",
+            "text": "la"
+          },
+          {
+            "id": "r1",
+            "text": "el"
+          },
+          {
+            "id": "r3",
+            "text": "las"
+          }
+        ],
+        "placed": [null, null, null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-test-choice",
+      "state": {
+        "picks": [[], []],
+        "states": [null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-un-una-gaps",
+      "state": {
+        "values": ["", "", "", "", ""],
+        "states": [null, null, null, null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-vf-true-false",
+      "state": {
+        "answers": [null, null],
+        "states": [null, null]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-video-essay",
+      "state": {
+        "text": ""
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-build-word",
+      "state": {
+        "words": [
+          {
+            "letters": [
+              {
+                "id": "0-0",
+                "text": "v"
+              },
+              {
+                "id": "0-5",
+                "text": "n"
+              },
+              {
+                "id": "0-4",
+                "text": "a"
+              },
+              {
+                "id": "0-6",
+                "text": "a"
+              },
+              {
+                "id": "0-3",
+                "text": "t"
+              },
+              {
+                "id": "0-1",
+                "text": "e"
+              },
+              {
+                "id": "0-2",
+                "text": "n"
+              }
+            ],
+            "placed": [null, null, null, null, null, null, null],
+            "result": null
+          },
+          {
+            "letters": [
+              {
+                "id": "1-0",
+                "text": "c"
+              },
+              {
+                "id": "1-4",
+                "text": "a"
+              },
+              {
+                "id": "1-1",
+                "text": "u"
+              },
+              {
+                "id": "1-3",
+                "text": "h"
+              },
+              {
+                "id": "1-6",
+                "text": "a"
+              },
+              {
+                "id": "1-5",
+                "text": "r"
+              },
+              {
+                "id": "1-2",
+                "text": "c"
+              }
+            ],
+            "placed": [null, null, null, null, null, null, null],
+            "result": null
+          }
+        ]
+      }
+    },
+    {
+      "student": "ana",
+      "blockId": "ex-sort",
+      "state": {
+        "words": [
+          {
+            "id": "1-2",
+            "text": "silla"
+          },
+          {
+            "id": "0-0",
+            "text": "gato"
+          },
+          {
+            "id": "1-1",
+            "text": "mesa"
+          },
+          {
+            "id": "1-0",
+            "text": "casa"
+          },
+          {
+            "id": "0-1",
+            "text": "perro"
+          },
+          {
+            "id": "0-2",
+            "text": "libro"
+          }
+        ],
+        "placed": {}
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-cocina-essay",
+      "state": {
+        "text": "En la cocina hay un reloj."
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-dialogo-sequence",
+      "state": {
+        "order": ["3", "1", "0", "2"],
+        "state": "bad"
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-el-la-drag",
+      "state": {
+        "words": [
+          {
+            "id": "w1",
+            "text": "Las"
+          },
+          {
+            "id": "w0",
+            "text": "El"
+          },
+          {
+            "id": "w2",
+            "text": "la"
+          },
+          {
+            "id": "d1",
+            "text": "una"
+          },
+          {
+            "id": "d0",
+            "text": "un"
+          },
+          {
+            "id": "w3",
+            "text": "Los"
+          }
+        ],
+        "placed": ["w1", "w0", null, null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-escucha-gaps",
+      "state": {
+        "values": ["el", "", "", "", ""],
+        "states": ["bad", null, null, null, null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-orden-order",
+      "state": {
+        "orders": [
+          ["0-4", "0-2", "0-1", "0-5", "0-0", "0-3"],
+          ["1-3", "1-1", "1-2", "1-0"],
+          ["2-5", "2-2", "2-1", "2-0", "2-4", "2-3"]
+        ],
+        "states": ["bad", null, null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-pares-match",
+      "state": {
+        "words": [
+          {
+            "id": "r1",
+            "text": "el"
+          },
+          {
+            "id": "r0",
+            "text": "la"
+          },
+          {
+            "id": "r2",
+            "text": "los"
+          },
+          {
+            "id": "r3",
+            "text": "las"
+          }
+        ],
+        "placed": ["r1", "r0", null, null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-test-choice",
+      "state": {
+        "picks": [[0], []],
+        "states": ["bad", null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-un-una-gaps",
+      "state": {
+        "values": ["una", "una", "", "", ""],
+        "states": ["ok", "bad", null, null, null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-vf-true-false",
+      "state": {
+        "answers": [true, null],
+        "states": ["ok", null]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-video-essay",
+      "state": {
+        "text": ""
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-build-word",
+      "state": {
+        "words": [
+          {
+            "letters": [
+              {
+                "id": "0-3",
+                "text": "t"
+              },
+              {
+                "id": "0-2",
+                "text": "n"
+              },
+              {
+                "id": "0-4",
+                "text": "a"
+              },
+              {
+                "id": "0-5",
+                "text": "n"
+              },
+              {
+                "id": "0-6",
+                "text": "a"
+              },
+              {
+                "id": "0-1",
+                "text": "e"
+              },
+              {
+                "id": "0-0",
+                "text": "v"
+              }
+            ],
+            "placed": ["0-3", "0-2", "0-4", "0-5", "0-6", "0-1", "0-0"],
+            "result": "bad"
+          },
+          {
+            "letters": [
+              {
+                "id": "1-2",
+                "text": "c"
+              },
+              {
+                "id": "1-3",
+                "text": "h"
+              },
+              {
+                "id": "1-6",
+                "text": "a"
+              },
+              {
+                "id": "1-4",
+                "text": "a"
+              },
+              {
+                "id": "1-5",
+                "text": "r"
+              },
+              {
+                "id": "1-0",
+                "text": "c"
+              },
+              {
+                "id": "1-1",
+                "text": "u"
+              }
+            ],
+            "placed": [null, null, null, null, null, null, null],
+            "result": null
+          }
+        ]
+      }
+    },
+    {
+      "student": "ben",
+      "blockId": "ex-sort",
+      "state": {
+        "words": [
+          {
+            "id": "1-1",
+            "text": "mesa"
+          },
+          {
+            "id": "0-1",
+            "text": "perro"
+          },
+          {
+            "id": "0-2",
+            "text": "libro"
+          },
+          {
+            "id": "1-2",
+            "text": "silla"
+          },
+          {
+            "id": "0-0",
+            "text": "gato"
+          },
+          {
+            "id": "1-0",
+            "text": "casa"
+          }
+        ],
+        "placed": {
+          "1-1": 0
+        }
+      }
+    },
+    {
+      "student": "eva",
+      "blockId": "ex-dialogo-sequence",
+      "state": {
+        "order": ["0", "1", "2", "3"],
+        "state": "solution"
+      }
+    },
+    {
+      "student": "eva",
+      "blockId": "ex-orden-order",
+      "state": {
+        "orders": [["0-0", "0-1", "0-2", "0-3", "0-4", "0-5"]],
+        "states": ["solution"],
+        "solution": true
+      }
+    }
+  ]
+}

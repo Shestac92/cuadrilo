@@ -33,7 +33,7 @@ export const slotId = (index: number) => `slot-${index}`;
 
 /** The whole state of a placement block: synced as is (useBlockState). */
 export interface PlacementState {
-  /** The words in their shuffled order, so the teacher sees the same bank. */
+  /** The words in their shuffled order (the same for everyone: shuffled by the block's id). */
   words: Word[];
   /** Word id in each slot. */
   placed: (string | null)[];

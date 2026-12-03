@@ -70,10 +70,26 @@ export function parseDropdownText(source: string): DropdownPart[][] {
 export const gapsOf = (paragraphs: GapPart[][]) =>
   paragraphs.flat().filter((part): part is Extract<GapPart, { kind: 'gap' }> => part.kind === 'gap');
 
-function fisherYates<T>(items: T[]): T[] {
+/**
+ * Random numbers in [0, 1) that depend only on `seed`: the same sequence in every browser. For the exercises'
+ * shuffles, seeded with the block's id, so the teacher and every student of a group start from the same order
+ * without it being saved. (FNV-1a of the seed, then mulberry32.)
+ */
+export function seededRandom(seed: string): () => number {
+  let state = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) state = Math.imul(state ^ seed.charCodeAt(i), 0x01000193);
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), state | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function fisherYates<T>(items: T[], random: () => number): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
@@ -83,10 +99,11 @@ function fisherYates<T>(items: T[]): T[] {
 export function shuffle<T>(
   items: T[],
   same: (a: T[], b: T[]) => boolean = (a, b) => a.every((x, i) => x === b[i]),
+  random: () => number = Math.random,
 ): T[] {
   if (items.length < 2) return [...items];
   for (let attempt = 0; attempt < 20; attempt++) {
-    const result = fisherYates(items);
+    const result = fisherYates(items, random);
     if (!same(result, items)) return result;
   }
   return [...items.slice(1), items[0]];

@@ -4,6 +4,10 @@ All notable changes to Cuadrilo are written here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Personal access tokens for the MCP server, for an application that cannot sign in with OAuth (the Codex app on Windows has no sign-in button). A teacher makes one under "Asistentes IA" (a name, 30, 90 or 365 days), copies it once and gives it to the application as the header `Authorization: Bearer …`. It is listed with the connections and can be ended at once, works only on `/mcp` for lessons and files, stops when its owner is no longer a teacher, and is gone when the password changes. Ten per teacher.
+
 ## [0.2.2] - 2026-12-17
 
 ### Added

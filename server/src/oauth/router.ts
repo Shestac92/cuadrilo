@@ -1,4 +1,11 @@
-import type { AssistantAccessDecision, AssistantAccessRequest, AssistantConnection } from '@cuadrilo/shared/api';
+import {
+  type AssistantAccessDecision,
+  type AssistantAccessRequest,
+  type AssistantConnection,
+  PERSONAL_TOKEN_LIMIT,
+  type PersonalTokenCreated,
+  personalTokenInput,
+} from '@cuadrilo/shared/api';
 import { authorizationHandler } from '@modelcontextprotocol/sdk/server/auth/handlers/authorize.js';
 import { metadataHandler } from '@modelcontextprotocol/sdk/server/auth/handlers/metadata.js';
 import { clientRegistrationHandler } from '@modelcontextprotocol/sdk/server/auth/handlers/register.js';
@@ -10,15 +17,17 @@ import { type Request, type RequestHandler, type Response, Router } from 'expres
 
 import { type AuthedRequest, requireTeacher } from '../auth';
 import * as db from '../db';
-import { notFound, parseId, wrap } from '../http';
+import { notFound, parseBody, parseId, sendError, wrap } from '../http';
 import { t } from '../i18n';
 import { PLATFORM_NAME } from '../platform';
 import { cimdEnabled, ISSUER_URL, LESSONS_SCOPE, MCP_RESOURCE_URL } from './config';
 import {
   approveAuthorizationRequest,
+  createPersonalToken,
   denyAuthorizationRequest,
   describeAuthorizationRequest,
   oauthProvider,
+  PERSONAL_TOKEN_CLIENT_ID,
 } from './provider';
 
 /** The issuer as clients compare it: the origin, no trailing slash (metadata, iss, resource metadata). */
@@ -135,10 +144,29 @@ export function assistantAccessRouter(): Router {
       const connections: AssistantConnection[] = db.listOAuthGrants((req as AuthedRequest).user.dbId).map((grant) => ({
         id: grant.id,
         clientName: grant.client_name,
+        kind: grant.client_id === PERSONAL_TOKEN_CLIENT_ID ? 'token' : 'oauth',
         connectedAt: new Date(grant.created_at).toISOString(),
         lastUsedAt: grant.last_used_at === null ? null : new Date(grant.last_used_at).toISOString(),
+        expiresAt:
+          grant.client_id === PERSONAL_TOKEN_CLIENT_ID ? new Date(grant.access_expires_at).toISOString() : null,
       }));
       res.json(connections);
+    }),
+  );
+
+  // A personal access token, for an application that cannot sign in with OAuth. Made by the teacher, shown once.
+  router.post(
+    '/tokens',
+    requireTeacher,
+    wrap((req, res) => {
+      const input = parseBody(personalTokenInput, req, res);
+      if (!input) return;
+      const userId = (req as AuthedRequest).user.dbId;
+      if (db.countOAuthGrantsOfClient(userId, PERSONAL_TOKEN_CLIENT_ID) >= PERSONAL_TOKEN_LIMIT) {
+        return sendError(res, 'invalid_input', t('errors.tokenLimit', { max: PERSONAL_TOKEN_LIMIT }));
+      }
+      const { token, expiresAt } = createPersonalToken(userId, input.name, input.days);
+      res.status(201).json({ token, expiresAt: new Date(expiresAt).toISOString() } satisfies PersonalTokenCreated);
     }),
   );
 

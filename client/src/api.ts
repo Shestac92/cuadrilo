@@ -19,6 +19,7 @@ import type {
   LookupResult,
   MediaFile,
   MediaUploaded,
+  PersonalTokenCreated,
   Student,
   StudentClass,
   StudentGroup,
@@ -129,6 +130,8 @@ export const api = {
   /** Teacher: the assistants connected to their lessons. */
   listAssistantConnections: () => request<AssistantConnection[]>('/api/oauth/connections'),
   disconnectAssistant: (id: number) => request<void>(`/api/oauth/connections/${id}`, { method: 'DELETE' }),
+  createPersonalToken: (name: string, days: 30 | 90 | 365) =>
+    request<PersonalTokenCreated>('/api/oauth/tokens', json('POST', { name, days })),
   /** Teacher: the media library, newest first. */
   listMedia: () => request<MediaFile[]>('/api/media'),
   /** Teacher: a file into the media library under its name; 409 name_taken if another file has it. */

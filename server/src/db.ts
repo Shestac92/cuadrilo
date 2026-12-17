@@ -1534,6 +1534,14 @@ export function touchOAuthGrant(id: number, now: number): void {
   db.prepare('UPDATE oauth_grants SET last_used_at = ? WHERE id = ?').run(now, id);
 }
 
+/** How many connections of one client a user has (personal tokens: the limit). */
+export function countOAuthGrantsOfClient(userId: number, clientId: string): number {
+  const row = db
+    .prepare('SELECT COUNT(*) AS n FROM oauth_grants WHERE user_id = ? AND client_id = ?')
+    .get(userId, clientId) as { n: number };
+  return row.n;
+}
+
 /** A teacher's connections, newest first. */
 export function listOAuthGrants(userId: number): OAuthGrant[] {
   return db

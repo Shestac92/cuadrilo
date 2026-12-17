@@ -399,6 +399,22 @@ const es = {
     disconnect: 'Desconectar',
     disconnectTitle: '¿Desconectar «{client}»?',
     disconnectText: 'El asistente perderá el acceso a tus lecciones. Podrás volver a conectarlo cuando quieras.',
+    tokenTitle: 'Token de acceso',
+    tokenHint:
+      'Para una aplicación que no puede iniciar sesión por sí sola (por ejemplo la app de Codex): crea un token y dáselo a la aplicación como encabezado «Authorization: Bearer …».',
+    tokenCreate: 'Crear un token',
+    tokenName: 'Nombre',
+    tokenNameHint: 'Para qué sirve, por ejemplo «Codex en mi portátil»',
+    tokenValidFor: 'Válido durante',
+    tokenDays: '{days} días',
+    tokenMake: 'Crear',
+    tokenReady: 'Tu token',
+    tokenShownOnce:
+      'Cópialo ahora: no se volverá a mostrar. Quien lo tenga puede cambiar tus lecciones hasta que lo elimines aquí o caduque.',
+    tokenHeaderValue: 'El valor del encabezado Authorization',
+    tokenDone: 'Hecho',
+    tokenBadge: 'token',
+    tokenExpires: 'caduca el {date}',
   },
   files: {
     title: 'Archivos',
@@ -817,6 +833,9 @@ const es = {
     mediaNotFound: 'Archivo no encontrado',
     assistantRequestExpired: 'La solicitud de acceso ha caducado. Vuelve a conectar desde tu asistente.',
     assistantConnectionNotFound: 'Conexión no encontrada',
+    tokenNameRequired: 'Escribe un nombre para el token',
+    tokenNameTooLong: 'Nombre: como máximo {max} caracteres',
+    tokenLimit: 'Ya tienes {max} tokens: elimina uno que no uses',
     mediaNameRequired: 'Escribe un nombre',
     mediaNameTooLong: 'Nombre: como máximo {max} caracteres',
     // validation of request bodies (shared/src/api.ts)

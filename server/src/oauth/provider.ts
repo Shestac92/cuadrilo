@@ -71,6 +71,32 @@ const clientsStore: OAuthRegisteredClientsStore = {
   },
 };
 
+/**
+ * A personal access token: for an application that cannot sign in with OAuth (the teacher gives it the token
+ * instead). It is a connection like the others (listed, ended, gone with the password), with the client id
+ * below, a fixed end date and no refresh token anyone could use. Only the hash is stored; the token is shown once.
+ */
+export const PERSONAL_TOKEN_CLIENT_ID = 'personal-token';
+export function createPersonalToken(userId: number, name: string, days: number): { token: string; expiresAt: number } {
+  const now = Date.now();
+  const expiresAt = now + days * 24 * 60 * 60 * 1000;
+  const token = `cuad_${randomSecret()}`;
+  db.insertOAuthGrant({
+    user_id: userId,
+    client_id: PERSONAL_TOKEN_CLIENT_ID,
+    client_name: name,
+    scopes: LESSONS_SCOPE,
+    resource: MCP_RESOURCE_URL.href,
+    access_hash: sha256(token),
+    access_expires_at: expiresAt,
+    // Never handed out: nobody can refresh this connection.
+    refresh_hash: sha256(randomSecret()),
+    refresh_expires_at: expiresAt,
+    created_at: now,
+  });
+  return { token, expiresAt };
+}
+
 /** New tokens: the secrets for the client and their hashes and expiry for the database. */
 function newTokens(now: number) {
   const access = randomSecret();

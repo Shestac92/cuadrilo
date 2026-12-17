@@ -561,11 +561,37 @@ export interface AssistantAccessDecision {
   redirectTo: string;
 }
 
-/** GET /api/oauth/connections (teacher): an assistant connected to their lessons. */
+/** GET /api/oauth/connections (teacher): an assistant connected to their lessons, or a personal token. */
 export interface AssistantConnection {
   id: number;
+  /** As the assistant calls itself; for a personal token, the name the teacher gave it. */
   clientName: string;
+  /** 'token': a personal access token (below); 'oauth': an assistant that signed in. */
+  kind: 'oauth' | 'token';
   connectedAt: string;
   /** Last request of the assistant (null: none yet). */
   lastUsedAt: string | null;
+  /** When a personal token stops working (null for an assistant that signed in). */
+  expiresAt: string | null;
+}
+
+/** Personal access tokens: for an application that cannot sign in with OAuth, the teacher makes one and gives it. */
+export const PERSONAL_TOKEN_DAYS = [30, 90, 365] as const;
+export const PERSONAL_TOKEN_NAME_MAX = 60;
+export const PERSONAL_TOKEN_LIMIT = 10;
+
+/** POST /api/oauth/tokens (teacher). */
+export const personalTokenInput = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, messageKey('errors.tokenNameRequired'))
+    .max(PERSONAL_TOKEN_NAME_MAX, messageKey('errors.tokenNameTooLong')),
+  days: z.union([z.literal(30), z.literal(90), z.literal(365)]),
+});
+
+/** 201: the token itself, shown this once (only its hash is stored). */
+export interface PersonalTokenCreated {
+  token: string;
+  expiresAt: string;
 }

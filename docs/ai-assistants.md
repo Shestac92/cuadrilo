@@ -12,6 +12,15 @@ A teacher connects Claude, ChatGPT or another assistant to their lessons. The as
 
 Without `PUBLIC_URL` the address is `http://localhost:<PORT>`, which assistants cannot reach.
 
+### An application that cannot sign in: a personal access token
+
+Some applications have no way to start the OAuth sign-in (the Codex app on Windows has no button for it). The teacher makes a token instead: "Asistentes IA" → "Crear un token" → a name and a period (30, 90 or 365 days). The page shows the value of the header once; the application gets it as a header `Authorization: Bearer cuad_…` (in the Codex app: "Encabezados", key `Authorization`, value `Bearer cuad_…`; leave the bearer token variable empty).
+
+- It is a connection like the others: listed under "Conexiones" with a "token" badge and its end date, ended with "Desconectar" at once, gone when the password changes or the user is deleted. Only the SHA-256 is stored, so a lost token cannot be shown again: make a new one.
+- The same limits as OAuth: valid for `/mcp` and the `lessons` scope only, and only while its owner is still a teacher. Ten tokens per teacher.
+- It lives until its end date and nobody can refresh it. Whoever has the token can change the teacher's lessons: treat it like a password and delete it when it is no longer used.
+- `POST /api/oauth/tokens` (teacher, body `{ name, days }`) → 201 `{ token, expiresAt }`; code in `oauth/provider.ts` (`createPersonalToken`) and `oauth/router.ts`. No new table: it is a row of `oauth_grants` with the client id `personal-token`.
+
 ## OAuth
 
 OAuth 2.1 per the MCP 2026-07-28 specification; the server is both authorization server and protected resource.
@@ -21,7 +30,7 @@ OAuth 2.1 per the MCP 2026-07-28 specification; the server is both authorization
 - **Clients:** CIMD (the `client_id` is an https URL of the client's description, for example ChatGPT's `https://chatgpt.com/oauth/client.json`, fetched through `publicFetch.ts`: no redirects, 5 s, 16 KB, cached an hour) or DCR (an unused registration is deleted after a day).
 - **CIMD can be turned off:** `OAUTH_CIMD=0` in `.env` (read at start-up; `cuadrilo.service` takes it from there): the metadata stops saying `client_id_metadata_document_supported`, a client id that is a URL is not fetched, and assistants register themselves (DCR). For a server that cannot fetch the clients' documents: the symptom is `Invalid client_id` at `/oauth/authorize` for every assistant that uses CIMD; check with `curl -s -o /dev/null -w "%{http_code}\n" https://chatgpt.com/oauth/client.json` on the server.
 - **Consent:** `/oauth/authorize` sends the browser to `/oauth/consent`. The teacher signs in and sees "«ChatGPT» quiere acceder a tus lecciones… · Permitir / Cancelar"; a student can only decline.
-- **Tokens:** random, only their SHA-256 is stored. Access 1 hour, refresh 30 days, both replaced on refresh. A token is valid only for `<PUBLIC_URL>/mcp` and the `lessons` scope (lessons and media; students, answers and homework are unreachable). Changing a password or deleting a user disconnects their assistants.
+- **Tokens:** random, only their SHA-256 is stored (a personal access token, above, is one of them, made by hand). Access 1 hour, refresh 30 days, both replaced on refresh. A token is valid only for `<PUBLIC_URL>/mcp` and the `lessons` scope (lessons and media; students, answers and homework are unreachable). Changing a password or deleting a user disconnects their assistants.
 - `PUBLIC_URL` builds the issuer and the resource address. In dev, Vite proxies `/.well-known`, the `/oauth/*` endpoints and `/mcp`; `/oauth/consent` is a client page.
 - `/oauth/*` and `/mcp` are mounted before the origin check: assistants call them with a Bearer token and no cookie.
 

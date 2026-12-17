@@ -249,6 +249,82 @@ describe('assistants: OAuth', () => {
     );
   });
 
+  // A personal access token: for an application that cannot sign in with OAuth (the Codex app on Windows).
+  describe('personal access tokens', () => {
+    const makeToken = (name = 'Codex on my laptop', days: number = 30) =>
+      teacher.call('POST', '/api/oauth/tokens', { name, days });
+    const connections = async () =>
+      (await teacher.call('GET', '/api/oauth/connections')).body as {
+        id: number;
+        clientName: string;
+        kind: string;
+        expiresAt: string | null;
+      }[];
+
+    it('a teacher makes one: it opens /mcp, is listed with its end date and is shown once', async () => {
+      const made = await makeToken();
+      assert.equal(made.status, 201);
+      const { token, expiresAt } = made.body as { token: string; expiresAt: string };
+      assert.match(token, /^cuad_[\w-]{40,}$/);
+      assert.notEqual((await callMcp(token)).status, 401);
+
+      const listed = (await connections()).find((connection) => connection.clientName === 'Codex on my laptop');
+      assert.equal(listed?.kind, 'token');
+      assert.equal(listed?.expiresAt, expiresAt);
+      const days = (Date.parse(expiresAt) - Date.now()) / 86_400_000;
+      assert.ok(days > 29.9 && days <= 30, `valid for 30 days, got ${days}`);
+      assert.ok(!JSON.stringify(await connections()).includes(token), 'the token itself is never listed again');
+    });
+
+    it('a forged or unknown token, or none, is refused', async () => {
+      assert.equal((await callMcp('cuad_not-a-real-token')).status, 401);
+      assert.equal((await callMcp('not-even-the-prefix')).status, 401);
+    });
+
+    it('only a teacher makes one; the name and the period are checked', async () => {
+      assert.equal((await ana.call('POST', '/api/oauth/tokens', { name: 'x', days: 30 })).status, 403);
+      assert.equal((await makeToken('   ')).status, 400);
+      assert.equal((await makeToken('x'.repeat(61))).status, 400);
+      assert.equal((await makeToken('forever', 3650)).status, 400);
+    });
+
+    it('disconnecting it ends it at once', async () => {
+      const { token } = (await makeToken('to end')).body as { token: string };
+      assert.notEqual((await callMcp(token)).status, 401);
+      const id = (await connections()).find((connection) => connection.clientName === 'to end')?.id;
+      assert.equal((await teacher.call('DELETE', `/api/oauth/connections/${id}`)).status, 204);
+      assert.equal((await callMcp(token)).status, 401);
+    });
+
+    it('an expired token stops working', async () => {
+      const { token } = (await makeToken('expiring')).body as { token: string };
+      server
+        .db()
+        .prepare("UPDATE oauth_grants SET access_expires_at = ? WHERE client_name = 'expiring'")
+        .run(Date.now() - 1000);
+      assert.equal((await callMcp(token)).status, 401);
+    });
+
+    it('the token of a user who is no longer a teacher stops working', async () => {
+      const { token } = (await makeToken('demoted')).body as { token: string };
+      assert.notEqual((await callMcp(token)).status, 401);
+      const db = server.db();
+      db.prepare("UPDATE users SET role = 'student' WHERE id = ?").run(server.users.teacher);
+      try {
+        assert.equal((await callMcp(token)).status, 401);
+      } finally {
+        db.prepare("UPDATE users SET role = 'teacher' WHERE id = ?").run(server.users.teacher);
+      }
+      assert.notEqual((await callMcp(token)).status, 401);
+    });
+
+    it('a teacher has a limited number of them', async () => {
+      const existing = (await connections()).filter((connection) => connection.kind === 'token').length;
+      for (let n = existing; n < 10; n++) assert.equal((await makeToken(`filler ${n}`)).status, 201);
+      assert.equal((await makeToken('one too many')).status, 400);
+    });
+  });
+
   // A server that cannot reach the clients' sites (ChatGPT's refuses some hosts' addresses) turns CIMD off with
   // OAUTH_CIMD=0: not announced, a document URL is not fetched, and clients registering themselves (DCR) still work.
   it('OAUTH_CIMD=0: CIMD is not announced nor used, DCR works', async () => {

@@ -50,6 +50,25 @@ describe('answer sender', () => {
     );
   });
 
+  it('a forgotten block (its answer was reset) is not sent any more: neither waiting, retried nor new', async () => {
+    const { calls, send } = fakeTransport();
+    const report = createSender(send, { retryMs: 1, maxRetryMs: 1 });
+    report('b1', 1, 0);
+    await tick();
+    report('b1', 2, 0);
+    report.forget('b1');
+    calls[0].answer('retry');
+    await tick();
+    report('b1', 3, 0);
+    report.flushAll();
+    report('b2', 'b', 0);
+    await tick();
+    assert.deepEqual(
+      calls.map((c) => c.state),
+      [1, 'b'],
+    );
+  });
+
   it('blocks do not wait for each other', async () => {
     const { calls, send } = fakeTransport();
     const report = createSender(send);
@@ -133,5 +152,16 @@ describe("the teacher's store of a student's states", () => {
     // A reload of the saved states is not live.
     store.set('a', { x: 2 });
     assert.equal(store.isLive('a'), false);
+  });
+
+  it('a removed state (its answer was reset) is gone, and the block on screen is told', () => {
+    const store = createBlockStore({});
+    store.set('a', { x: 1 }, true);
+    let told = 0;
+    store.subscribe('a', () => told++);
+    store.remove('a');
+    assert.equal(store.get('a'), undefined);
+    assert.equal(store.isLive('a'), false);
+    assert.equal(told, 1);
   });
 });

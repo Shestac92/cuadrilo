@@ -52,6 +52,8 @@ interface SyncContextValue {
    */
   latest: Map<string, unknown>;
   report?: Report;
+  /** Student: the teacher reset the block's answer; this page does not save it any more. */
+  forget?: (blockId: string) => void;
   store?: BlockStore;
 }
 
@@ -149,7 +151,9 @@ export const sendOverHttp =
 export function createSender(
   send: SendState,
   { retryMs, maxRetryMs }: { retryMs?: number; maxRetryMs?: number } = {},
-): Report & { flushAll: () => void } {
+): Report & { flushAll: () => void; forget: (blockId: string) => void } {
+  /** Reset by the teacher: nothing of these is sent until the page is loaded again. */
+  const forgotten = new Set<string>();
   const pending = new Map<string, unknown>();
   /** Throttle of the waiting state (essay drafts: 1 s). */
   const throttle = new Map<string, number>();
@@ -184,6 +188,7 @@ export function createSender(
     lastSent.set(blockId, Date.now());
     const result = await send(blockId, state);
     inFlight.delete(blockId);
+    if (forgotten.has(blockId)) return;
     if (result === 'retry') {
       // Unless a newer state is already waiting, this one goes again (with backoff).
       if (!pending.has(blockId)) pending.set(blockId, state);
@@ -197,13 +202,18 @@ export function createSender(
   };
 
   const report: Report = (blockId, state, throttleMs) => {
+    if (forgotten.has(blockId)) return;
     pending.set(blockId, state);
     throttle.set(blockId, throttleMs);
     schedule(blockId, delayOf(blockId));
   };
   /** Everything waiting goes now, throttle or not (the page is being closed). */
   const flushAll = () => pending.forEach((_, blockId) => void flush(blockId));
-  return Object.assign(report, { flushAll });
+  const forget = (blockId: string) => {
+    forgotten.add(blockId);
+    pending.delete(blockId);
+  };
+  return Object.assign(report, { flushAll, forget });
 }
 
 /** Student's page: blocks start from the saved states and send every change. */
@@ -224,6 +234,10 @@ export function StudentSync({
       mode: 'student',
       latest,
       flushAll: sender.flushAll,
+      forget: (blockId) => {
+        latest.delete(blockId);
+        sender.forget(blockId);
+      },
       report: (blockId, state, throttleMs) => {
         latest.set(blockId, state);
         sender(blockId, state, throttleMs);
@@ -247,6 +261,9 @@ export function StudentSync({
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }
 
+/** Student: stops saving a block whose answer the teacher reset (see createSender). */
+export const useForgetAnswer = () => useContext(SyncContext)?.forget;
+
 // ----- teacher -----
 
 /** Block states of one student, updated live; subscribers are per block. */
@@ -264,6 +281,12 @@ export function createBlockStore(initial: Record<string, unknown>) {
       for (const listener of listeners.get(blockId) ?? []) listener();
     },
     isLive: (blockId: string) => live.has(blockId),
+    /** The answer was reset: the block shows its initial state again. */
+    remove: (blockId: string) => {
+      states.delete(blockId);
+      live.delete(blockId);
+      for (const listener of listeners.get(blockId) ?? []) listener();
+    },
     subscribe: (blockId: string, onChange: () => void) => {
       getOrCreate(listeners, blockId, () => new Set()).add(onChange);
       return () => listeners.get(blockId)?.delete(onChange);

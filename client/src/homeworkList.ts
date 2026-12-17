@@ -34,3 +34,19 @@ export function noticesAfterEvent(list: HomeworkEvent[], event: HomeworkEvent): 
   if (event.reason) return [...next, event];
   return droppedAny ? next : list;
 }
+
+/**
+ * The exercises of the lesson the student got as homework, at any time: exercise id → when the newest
+ * homework with it was assigned. A deleted homework, or an exercise taken out of one, does not count.
+ */
+export function assignedExercises(list: Homework[], studentId: number, lessonId: number): Map<string, string> {
+  const dates = new Map<string, string>();
+  for (const homework of list) {
+    if (homework.studentId !== studentId || homework.lessonId !== lessonId) continue;
+    for (const { id } of homework.exercises) {
+      const known = dates.get(id);
+      if (!known || homework.createdAt > known) dates.set(id, homework.createdAt);
+    }
+  }
+  return dates;
+}

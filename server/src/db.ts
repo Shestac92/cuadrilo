@@ -986,6 +986,16 @@ export function listBlockStates(lessonId: number, userId?: number): BlockStateRo
         .all(lessonId, userId)) as unknown as BlockStateRow[];
 }
 
+/** Deletes a student's answer to a block and the teacher's marks on its text; the comment under it stays. */
+export function resetBlockState(lessonId: number, userId: number, blockId: string): void {
+  db.prepare('DELETE FROM block_states WHERE lesson_id = ? AND user_id = ? AND block_id = ?').run(
+    lessonId,
+    userId,
+    blockId,
+  );
+  setHighlights(lessonId, userId, blockId, []);
+}
+
 // ----- answer comments -----
 
 /** Sets the teacher's comment under an answer; an empty text removes it. */

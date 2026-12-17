@@ -18,6 +18,7 @@ import { StudentHighlights } from '../exercises/highlights';
 import { StudentSync, sendOverHttp } from '../exercises/sync';
 import { WheelSync } from '../exercises/wheelSync';
 import { t } from '../i18n';
+import { AnswerResetNotice } from '../lesson/AnswerResetNotice';
 import { ExerciseModes, TEACHER_EDIT_MODES } from '../lesson/exerciseModes';
 import { LessonUpdatedNotice } from '../lesson/LessonUpdatedNotice';
 import { LessonView } from '../lesson/LessonView';
@@ -291,6 +292,7 @@ function StudentLesson({ lesson, content: fullContent }: { lesson: Lesson; conte
           )}
           <div ref={setBox}>
             <StudentSync send={send} initial={states}>
+              <AnswerResetNotice lessonId={lesson.id} content={fullContent} />
               <StudentHighlights lessonId={lesson.id}>
                 <StudentComments lessonId={lesson.id}>
                   <WheelSync lessonId={lesson.id} active={inClass}>

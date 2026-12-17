@@ -66,6 +66,7 @@ export function SortBlock({ id, groups }: { id: string; groups: Group[] }) {
     wordById,
     isLocked,
     move,
+    words: state.words,
     bank: state.words.filter((w) => state.placed[w.id] === undefined),
     // From the bank a click cannot know the group: only a placed word goes back.
     clickWord: (wid) => state.placed[wid] !== undefined && move(wid, BANK),

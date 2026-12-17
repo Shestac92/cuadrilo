@@ -216,6 +216,16 @@ export const saveBlockStateInput = z.object({
   state: z.unknown().refine((v) => v !== undefined, messageKey('errors.stateMissing')),
 });
 
+/**
+ * Socket /live, to the student and the teachers: the teacher reset the student's answer to a block
+ * (DELETE /api/lessons/:id/students/:studentId/states/:blockId).
+ */
+export interface AnswerResetEvent {
+  lessonId: number;
+  studentId: number;
+  blockId: string;
+}
+
 export interface BlockStateSaved {
   updatedAt: string;
 }

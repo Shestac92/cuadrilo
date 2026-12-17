@@ -96,6 +96,7 @@ export function usePlacement(
   };
 
   return {
+    words,
     placed,
     states,
     bank: words.filter((w) => !placed.includes(w.id)),
@@ -112,6 +113,8 @@ export type Placement = ReturnType<typeof usePlacement>;
 
 /** What the shared drag-and-drop pieces need of a block: SortBlock has its own state around it. */
 export type WordDnd = Pick<Placement, 'bank' | 'wordById' | 'isLocked' | 'move' | 'clickWord' | 'readOnly'> & {
+  /** Every word, in the bank's order: a placed one keeps its place there. */
+  words: Word[];
   /** The chips are single letters (not words to translate): a click on one never opens the translator. */
   letters?: boolean;
 };
@@ -166,9 +169,19 @@ export function WordBank({
       aria-label={t('exercise.words')}
     >
       {placement.bank.length === 0 && <span className="word-bank-empty">{t('exercise.allPlaced')}</span>}
-      {placement.bank.map((word) => (
-        <WordChip key={word.id} word={word} placement={placement} distractor={distractorIds?.has(word.id)} />
-      ))}
+      {/*
+       * A placed word leaves an unseen copy behind: the bank never changes size. When it lost a row, the text under
+       * it jumped up, and a browser could keep taking clicks where the words had been.
+       */}
+      {placement.words.map((word) =>
+        placement.bank.includes(word) ? (
+          <WordChip key={word.id} word={word} placement={placement} distractor={distractorIds?.has(word.id)} />
+        ) : (
+          <span key={word.id} className="word-chip vacated" aria-hidden>
+            {word.text}
+          </span>
+        ),
+      )}
     </div>
   );
 }

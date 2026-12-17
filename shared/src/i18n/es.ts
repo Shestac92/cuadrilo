@@ -155,6 +155,11 @@ const es = {
     },
   },
   classPage: {
+    resetAnswer: 'Borrar respuesta',
+    resetAnswerTitle: '¿Borrar la respuesta de {login}?',
+    resetAnswerText:
+      'Se borrará la respuesta guardada de {login} en este bloque, también en la tarea, junto con tus marcas en el texto. Tu comentario se conserva. No se puede deshacer.',
+    resetAnswerConfirm: 'Borrar la respuesta',
     newClass: 'Nueva clase',
     lesson: 'Lección',
     students: 'Estudiantes',
@@ -190,6 +195,8 @@ const es = {
     nobodyInLesson: 'Ningún estudiante tiene la lección abierta',
     setHomework: 'Asignar como tarea',
     homeworkSet: 'Ya asignado como tarea',
+    assigned: 'Ya en tarea',
+    assignedOn: '{login}: en una tarea del {date}',
     homeworkTitle: '¿Asignar el ejercicio {number} como tarea?',
     homeworkText:
       'Lo recibirán todos los estudiantes de la clase: {students}. Pueden hacerlo en la lección; también aparece en sus tareas.',
@@ -356,6 +363,7 @@ const es = {
     chapterLocked: 'Este capítulo todavía no está abierto.',
     chapterLockedTab: 'Cerrado por ahora',
     reload: 'Recargar',
+    answerReset: 'El profesor ha borrado tus respuestas del ejercicio {number}. Recarga la página.',
     back: 'Mis lecciones',
     chapter: 'Capítulo {n}',
     previous: 'Anterior',
@@ -666,6 +674,13 @@ const es = {
     spinHint: 'Gira la ruleta',
     // Words of the comic-book celebration when an element is all correct (one at random), separated by |.
     celebrationWords: '¡BOOM!|¡GUAU!|¡OLÉ!|¡BRAVO!|¡GENIAL!|¡ZAS!|¡TOMA YA!',
+    // The teacher's stamp and the plane's banner (celebrations), one at random, separated by |.
+    stampWords: 'APROBADO|A++|10/10|¡MUY BIEN!|SOBRESALIENTE|MATRÍCULA',
+    bannerWords: '¡Eres un crack!|¡Sigue así!|¡Lo has bordado!|¡Qué nivel!|¡Imparable!',
+    // The golden statuette's plaque and the newspaper (celebrations); one at random, separated by |.
+    awardTitles: 'Mejor estudiante|Premio a la excelencia|Actuación estelar',
+    newsName: 'Diario de clase',
+    newsHeadlines: '¡EXTRA! ¡Todo correcto!|¡Lo acierta todo!|Ni un solo error|¡Histórico en clase!',
     correct: 'correcto',
     wrong: 'incorrecto',
     gap: 'Hueco {n}',

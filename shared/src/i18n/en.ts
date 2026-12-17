@@ -153,6 +153,11 @@ const en: Messages = {
     },
   },
   classPage: {
+    resetAnswer: 'Reset answer',
+    resetAnswerTitle: "Reset {login}'s answer?",
+    resetAnswerText:
+      "{login}'s saved answer in this block will be deleted, in the homework too, together with your highlights on the text. Your comment stays. This cannot be undone.",
+    resetAnswerConfirm: 'Delete the answer',
     newClass: 'New class',
     lesson: 'Lesson',
     students: 'Students',
@@ -188,6 +193,8 @@ const en: Messages = {
     nobodyInLesson: 'No student has the lesson open',
     setHomework: 'Set as homework',
     homeworkSet: 'Already set as homework',
+    assigned: 'Set before',
+    assignedOn: '{login}: in a homework of {date}',
     homeworkTitle: 'Set exercise {number} as homework?',
     homeworkText:
       'Every student of the class gets it: {students}. They can do it in the lesson; it is also in their homework.',
@@ -354,6 +361,7 @@ const en: Messages = {
     chapterLocked: 'This chapter is not open yet.',
     chapterLockedTab: 'Not open yet',
     reload: 'Reload',
+    answerReset: 'The teacher reset your answers in exercise {number}. Reload the page.',
     back: 'My lessons',
     chapter: 'Chapter {n}',
     previous: 'Previous',
@@ -664,6 +672,13 @@ const en: Messages = {
     spinHint: 'Spin the wheel',
     // Words of the comic-book celebration when an element is all correct (one at random), separated by |.
     celebrationWords: 'BOOM!|WOW!|POW!|BRAVO!|YES!|AWESOME!|NAILED IT!',
+    // The teacher's stamp and the plane's banner (celebrations), one at random, separated by |.
+    stampWords: 'APPROVED|A++|10/10|WELL DONE!|EXCELLENT|TOP MARKS',
+    bannerWords: 'You rock!|Keep it up!|Nailed it!|What a star!|Unstoppable!',
+    // The golden statuette's plaque and the newspaper (celebrations); one at random, separated by |.
+    awardTitles: 'Best student|Award for excellence|Star performance',
+    newsName: 'The Daily Class',
+    newsHeadlines: 'EXTRA! All correct!|Student nails it!|Not a single mistake|History made in class!',
     correct: 'correct',
     wrong: 'wrong',
     gap: 'Gap {n}',

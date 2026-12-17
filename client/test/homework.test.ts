@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Homework, HomeworkEvent } from '@cuadrilo/shared/api';
 
-import { noticesAfterEvent, replaceOrAddHomework } from '../src/homeworkList';
+import { assignedExercises, noticesAfterEvent, replaceOrAddHomework } from '../src/homeworkList';
 
 const hw = (id: number, status: Homework['status'] = 'assigned'): Homework => ({
   id,
@@ -56,5 +56,25 @@ describe('live homework list', () => {
       [1],
       'the student sent it from another tab: "Nueva tarea" is out of date',
     );
+  });
+});
+
+describe('exercises a student already had as homework', () => {
+  const set = (id: number, studentId: number, lessonId: number, createdAt: string, ...ids: string[]): Homework => ({
+    ...hw(id),
+    studentId,
+    lessonId,
+    createdAt,
+    exercises: ids.map((exerciseId) => ({ id: exerciseId, number: 1, title: '' })),
+  });
+
+  it("takes every homework of that student and lesson, with the newest one's date", () => {
+    const list = [
+      set(4, 2, 1, '2026-11-02', 'b'),
+      set(3, 3, 1, '2026-11-01', 'other-student'),
+      set(2, 2, 9, '2026-11-01', 'other-lesson'),
+      set(1, 2, 1, '2026-10-01', 'a', 'b'),
+    ];
+    assert.deepEqual(Object.fromEntries(assignedExercises(list, 2, 1)), { a: '2026-10-01', b: '2026-11-02' });
   });
 });

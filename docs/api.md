@@ -51,6 +51,7 @@ The `/live` socket and its events: `shared/src/api.ts` and [Classes](classes.md)
 | GET / PUT | `/api/lessons/:id/access` | teacher | → / `{studentIds, chapters?}`; PUT replaces the list. `chapters`: student id → open chapter ids; a student not in it has the whole lesson |
 | GET | `/api/lessons/:id/states` | student | → `LessonStates`: their own answers, `{blockId: {state, updatedAt}}` |
 | PUT | `/api/lessons/:id/states/:blockId` | student | `{state}` → `{updatedAt}`; only blocks with an answer, up to 16 KB |
+| DELETE | `/api/lessons/:id/students/:studentId/states/:blockId` | teacher | wipes the answer and the highlights on it (204) |
 | GET | `/api/lessons/:id/students/:studentId/states` | teacher | → the student's `LessonStates` |
 | GET | `/api/lessons/:id/highlights` | student | → `{blockId: Highlight[]}`: the teacher's colours on their essays |
 | GET | `/api/lessons/:id/students/:studentId/highlights` | teacher | → the same, of one student |

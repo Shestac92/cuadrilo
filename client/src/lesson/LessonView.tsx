@@ -3,6 +3,7 @@ import { IconChevronLeft, IconChevronRight, IconLock } from '@tabler/icons-react
 import { type ReactNode, useEffect, useMemo } from 'react';
 
 import { BlockComment } from '../comments/comments';
+import { ResetAnswerButton } from '../exercises/answerReset';
 import { BuildWordBlock } from '../exercises/BuildWordBlock';
 import { ChoiceBlock } from '../exercises/ChoiceBlock';
 import { DictationBlock } from '../exercises/DictationBlock';
@@ -47,6 +48,8 @@ export function BlockView({ block: source }: { block: Block }) {
   return (
     <>
       <BlockBody block={block} />
+      {/* Outside the block: it works however broken the block's saved state is. */}
+      {isAnswerType(block.type) && <ResetAnswerButton blockId={block.id} />}
       {isAnswerType(block.type) && <BlockComment blockId={block.id} />}
     </>
   );
@@ -129,6 +132,8 @@ interface Props {
   flashItemId?: string;
   /** Exercises of the student's homework: marked "Tarea". */
   homeworkItemIds?: ReadonlySet<string>;
+  /** Another mark next to an exercise's title (teacher: the student got it as homework). */
+  itemTag?: (exerciseId: string) => ReactNode;
   /** Outlined exercises (teacher: chosen for a homework). */
   highlightItemIds?: ReadonlySet<string>;
   /** Teacher: changes an exercise of the document (the exercises can be switched to the editor's forms). */
@@ -155,6 +160,7 @@ export function LessonView({
   itemActions,
   flashItemId,
   homeworkItemIds,
+  itemTag,
   highlightItemIds,
   numberedFrom,
   editing,
@@ -212,11 +218,14 @@ export function LessonView({
           flash={flashItemId === exercise.id}
           highlighted={highlightItemIds?.has(exercise.id)}
           tag={
-            homeworkItemIds?.has(exercise.id) && (
-              <Badge variant="light" color="orange" size="sm">
-                {t('lesson.homeworkMark')}
-              </Badge>
-            )
+            <>
+              {homeworkItemIds?.has(exercise.id) && (
+                <Badge variant="light" color="orange" size="sm">
+                  {t('lesson.homeworkMark')}
+                </Badge>
+              )}
+              {itemTag?.(exercise.id)}
+            </>
           }
           editing={editing}
         />

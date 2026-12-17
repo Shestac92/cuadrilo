@@ -226,6 +226,11 @@ export const api = {
   deleteHomework: (id: number) => request<void>(`/api/homework/${id}`, { method: 'DELETE' }),
   /** Student: own answers in a lesson. */
   getLessonStates: (lessonId: number) => request<LessonStates>(`/api/lessons/${lessonId}/states`),
+  /** Teacher: wipes one student's answer to a block. */
+  resetStudentBlockState: (lessonId: number, studentId: number, blockId: string) =>
+    request<void>(`/api/lessons/${lessonId}/students/${studentId}/states/${encodeURIComponent(blockId)}`, {
+      method: 'DELETE',
+    }),
   /** Student: the teacher's colours on their essays in a lesson. */
   getLessonHighlights: (lessonId: number) => request<LessonHighlights>(`/api/lessons/${lessonId}/highlights`),
   /** Student: saves one answer block (exercises/sync.tsx sends one per block at a time). */

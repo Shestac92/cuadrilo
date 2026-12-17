@@ -1,4 +1,4 @@
-import type { AnswerEvent, Presence } from '@cuadrilo/shared/api';
+import type { AnswerEvent, AnswerResetEvent, Presence } from '@cuadrilo/shared/api';
 import { exerciseNumbers, type LessonContent } from '@cuadrilo/shared/lesson';
 import {
   ActionIcon,
@@ -42,10 +42,12 @@ import { TranslatorArea } from '../components/Translator';
 import { DialogButtons, DialogTitle, ErrorAlert, Hint, PageHeader } from '../components/ui';
 import { SaveIndicator } from '../editor/SaveIndicator';
 import { useLessonDocument } from '../editor/useLessonDocument';
+import { AnswerReset } from '../exercises/answerReset';
 import { MaybeHighlights } from '../exercises/highlights';
 import { createBlockStore, type LiveBlockStore, TeacherSync } from '../exercises/sync';
 import { WheelSync } from '../exercises/wheelSync';
-import { chapterTitle, t } from '../i18n';
+import { assignedExercises } from '../homeworkList';
+import { chapterTitle, formatDate, t } from '../i18n';
 import { ExerciseModes, TEACHER_EDIT_MODES } from '../lesson/exerciseModes';
 import { type LessonEditing, LessonView } from '../lesson/LessonView';
 import { useLive } from '../liveConnection';
@@ -505,11 +507,17 @@ function useStudentAnswers(
     if (!socket) return;
     // Live: the teacher sees the celebration when the student completes an element now.
     const onAnswer = (event: AnswerEvent) => storeOf(event.studentId).set(event.blockId, event.state, true);
+    // Reset by this teacher (here or in another tab) or another one.
+    const onReset = (event: AnswerResetEvent) => {
+      if (event.lessonId === lessonId) storeOf(event.studentId).remove(event.blockId);
+    };
     socket.on('answer', onAnswer);
+    socket.on('answerReset', onReset);
     return () => {
       socket.off('answer', onAnswer);
+      socket.off('answerReset', onReset);
     };
-  }, [socket, storeOf]);
+  }, [socket, storeOf, lessonId]);
 
   // The socket was down for a while: the answers made meanwhile were not heard, so they are loaded again.
   const [reloads, setReloads] = useState(0);
@@ -598,12 +606,19 @@ const LiveLesson = memo(function LiveLesson({
   );
   const chapter = content.chapters[chapterIndex];
   // The chapter the teacher has open is where the group / student stop: the server keeps it.
-  const { socket, connected } = useLive();
+  const { socket, connected, homework } = useLive();
   const chapterId = chapter?.id;
   // biome-ignore lint/correctness/useExhaustiveDependencies: `connected`: said again after a reconnect.
   useEffect(() => {
     if (lessonId !== null && chapterId) socket?.emit('chapter', { lessonId, chapterId });
   }, [socket, connected, lessonId, chapterId]);
+  // What the watched student has already had as homework (the teacher's list of all homework, kept live).
+  const studentId = student?.id;
+  const assigned = useMemo(
+    () =>
+      studentId === undefined || lessonId === null ? undefined : assignedExercises(homework ?? [], studentId, lessonId),
+    [homework, studentId, lessonId],
+  );
   const showHint = canShow ? undefined : t('classPage.nobodyInLesson');
   const here = presence?.inLesson ? presence : undefined;
 
@@ -630,60 +645,75 @@ const LiveLesson = memo(function LiveLesson({
           <MaybeComments lessonId={lessonId} studentId={student?.id}>
             <WheelSync lessonId={lessonId ?? 0} active={lessonId !== null}>
               <TeacherSync store={store}>
-                <ExerciseModes defaultMode="teacher" available={TEACHER_EDIT_MODES}>
-                  <LessonView
-                    content={content}
-                    chapterIndex={chapterIndex}
-                    onChapterChange={setChapterIndex}
-                    editing={editing}
-                    chapterLabel={(c) =>
-                      here?.chapterId === c.id && student ? (
-                        <Tooltip label={t('classPage.here', { login: student.login })}>
-                          <IconMapPin size={14} color="var(--mantine-primary-color-7)" />
-                        </Tooltip>
-                      ) : null
-                    }
-                    homeworkItemIds={homeworkSet}
-                    itemActions={(c, item) => (
-                      <>
-                        {here?.itemIds.includes(item.id) && student && (
-                          <Badge variant="light" size="sm">
-                            {t('classPage.here', { login: student.login })}
-                          </Badge>
-                        )}
-                        <Tooltip label={showHint ?? t('classPage.showItem')}>
-                          <ActionIcon
-                            variant="light"
-                            aria-label={t('classPage.showItem')}
-                            disabled={!canShow}
-                            onClick={() => onShow(c.id, item.id)}
+                <AnswerReset lessonId={lessonId} student={student} store={store}>
+                  <ExerciseModes defaultMode="teacher" available={TEACHER_EDIT_MODES}>
+                    <LessonView
+                      content={content}
+                      chapterIndex={chapterIndex}
+                      onChapterChange={setChapterIndex}
+                      editing={editing}
+                      chapterLabel={(c) =>
+                        here?.chapterId === c.id && student ? (
+                          <Tooltip label={t('classPage.here', { login: student.login })}>
+                            <IconMapPin size={14} color="var(--mantine-primary-color-7)" />
+                          </Tooltip>
+                        ) : null
+                      }
+                      itemTag={(exerciseId) => {
+                        const date = assigned?.get(exerciseId);
+                        if (!date || !student) return null;
+                        return (
+                          <Tooltip
+                            label={t('classPage.assignedOn', { login: student.login, date: formatDate(date) })}
+                            events={{ hover: true, focus: true, touch: true }}
                           >
-                            <IconPresentation size={16} />
-                          </ActionIcon>
-                        </Tooltip>
-                        <Tooltip
-                          label={
-                            homeworkSet.has(item.id)
-                              ? t('classPage.homeworkSet')
-                              : studentLogins.length === 0
-                                ? t('classPage.noStudents')
-                                : t('classPage.setHomework')
-                          }
-                        >
-                          <ActionIcon
-                            variant="light"
-                            color="orange"
-                            aria-label={t('classPage.setHomework')}
-                            disabled={homeworkSet.has(item.id) || studentLogins.length === 0}
-                            onClick={() => setAssigning({ id: item.id, number: numbers.get(item.id) ?? 0 })}
+                            <Badge variant="light" color="orange" size="sm">
+                              {t('classPage.assigned')}
+                            </Badge>
+                          </Tooltip>
+                        );
+                      }}
+                      itemActions={(c, item) => (
+                        <>
+                          {here?.itemIds.includes(item.id) && student && (
+                            <Badge variant="light" size="sm">
+                              {t('classPage.here', { login: student.login })}
+                            </Badge>
+                          )}
+                          <Tooltip label={showHint ?? t('classPage.showItem')}>
+                            <ActionIcon
+                              variant="light"
+                              aria-label={t('classPage.showItem')}
+                              disabled={!canShow}
+                              onClick={() => onShow(c.id, item.id)}
+                            >
+                              <IconPresentation size={16} />
+                            </ActionIcon>
+                          </Tooltip>
+                          <Tooltip
+                            label={
+                              homeworkSet.has(item.id)
+                                ? t('classPage.homeworkSet')
+                                : studentLogins.length === 0
+                                  ? t('classPage.noStudents')
+                                  : t('classPage.setHomework')
+                            }
                           >
-                            <IconNotebook size={16} />
-                          </ActionIcon>
-                        </Tooltip>
-                      </>
-                    )}
-                  />
-                </ExerciseModes>
+                            <ActionIcon
+                              variant="light"
+                              color="orange"
+                              aria-label={t('classPage.setHomework')}
+                              disabled={homeworkSet.has(item.id) || studentLogins.length === 0}
+                              onClick={() => setAssigning({ id: item.id, number: numbers.get(item.id) ?? 0 })}
+                            >
+                              <IconNotebook size={16} />
+                            </ActionIcon>
+                          </Tooltip>
+                        </>
+                      )}
+                    />
+                  </ExerciseModes>
+                </AnswerReset>
               </TeacherSync>
             </WheelSync>
           </MaybeComments>

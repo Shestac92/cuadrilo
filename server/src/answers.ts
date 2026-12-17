@@ -1,4 +1,5 @@
 import {
+  type AnswerResetEvent,
   type BlockStateSaved,
   type LessonStates,
   MAX_BLOCK_STATE_BYTES,
@@ -23,7 +24,7 @@ import { lessonContent } from './content';
 import * as db from './db';
 import { notFound, parseBody, parseId, sendError, wrap } from './http';
 import { t } from './i18n';
-import { relayAnswer, sendHighlights } from './live';
+import { emitToStudent, emitToTeachers, relayAnswer, sendHighlights } from './live';
 import { isoTime } from './views';
 
 /**
@@ -188,6 +189,29 @@ export function answersRouter(): Router {
       if (studentId === undefined) return;
       if (db.getUser(studentId)?.role !== 'student') return notFound(res, t('errors.studentNotFound'));
       res.json(toLessonStates(db.listBlockStates(lesson.id, studentId)));
+    }),
+  );
+
+  // Teacher: wipes one student's answer to a block (a saved state the exercise cannot work with any more).
+  router.delete(
+    '/:id/students/:studentId/states/:blockId',
+    requireTeacher,
+    wrap((req, res) => {
+      const lesson = findLesson(req, res);
+      if (!lesson) return;
+      const studentId = parseId(req, res, 'studentId');
+      if (studentId === undefined) return;
+      if (db.getUser(studentId)?.role !== 'student') return notFound(res, t('errors.studentNotFound'));
+      const blockId = req.params.blockId as string;
+      const content = lessonContent(lesson.id);
+      if (!content || !isAnswerBlock(content, blockId)) return notFound(res, t('errors.exerciseNotFound'));
+
+      db.resetBlockState(lesson.id, studentId, blockId);
+      const event: AnswerResetEvent = { lessonId: lesson.id, studentId, blockId };
+      emitToStudent(studentId, 'answerReset', event);
+      emitToTeachers('answerReset', event);
+      sendHighlights({ lessonId: lesson.id, studentId, blockId, highlights: [], reason: 'teacher' });
+      res.status(204).end();
     }),
   );
 

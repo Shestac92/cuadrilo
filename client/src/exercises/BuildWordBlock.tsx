@@ -108,6 +108,8 @@ export function BuildWordBlock({ id, words }: { id: string; words: { text: strin
     });
 
   const dnd: WordDnd = {
+    // No word bank here: each word has its own pool of letters.
+    words: [],
     bank: [],
     wordById: letterById,
     isLocked,

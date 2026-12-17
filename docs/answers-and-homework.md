@@ -11,6 +11,12 @@
 
 There are no results pages: the teacher watches answers live on the class page.
 
+### Resetting an answer
+
+For a saved state an exercise cannot work with any more (edited after the student answered), the teacher has **Reset answer** under each answer block of the class page. After a confirmation it deletes the watched student's answer to that block (`DELETE …/students/:studentId/states/:blockId`): in the homework too, with the highlights on an essay; the comment stays.
+
+The student's page gets `answerReset { lessonId, studentId, blockId }` forgets the block: nothing of it is sent any more, and a notice offers to reload. A page that was not connected at that moment misses the event and saves the old answer again on the next change.
+
 ## Homework
 
 `server/src/homework.ts`. A homework is exercises of one lesson for one student, plus a status. Answers are shared with the lesson (`block_states`) and never locked.
@@ -20,6 +26,7 @@ There are no results pages: the teacher watches answers live on the class page.
 - **The student** sees pending homework on the dashboard and the full list on `/homework` ("Mis tareas"). A homework opens at `/lessons/:id?homework=:homeworkId`: the lesson with only the assigned exercises on one page, numbers unchanged (`homeworkContent` in `shared/src/lesson.ts`). "Enviar al profesor" is below the last exercise. If the homework no longer exists, the whole lesson opens. The ordinary lesson page marks assigned exercises with "Tarea".
 - **The teacher** sees all homework on "Tareas", filters by student and status, newest first, and changes statuses.
 - A deleted exercise just disappears from the homework.
+- **In a class** an exercise the watched student has had in any homework of this lesson is marked (date of the newest in the tooltip). The mark follows the selected student and is made from the teacher's live homework list (`assignedExercises`), so a deleted homework leaves none. The homework button stays off only for what was set in this class.
 - **Editing** (`PUT /api/homework/:id/exercises`, page `/homework/:id/edit`): the teacher changes one student's exercise set in place, so a student never has two homework items for one lesson. At least one exercise stays; answers are never touched. Adding exercises opens their chapters and puts a `submitted` or `accepted` homework back to `assigned` (reason `updated`); removing changes no status.
 - **Live updates** (`/live`): after every change the student and all teachers get `homework { homework, reason }`, after a deletion `homeworkDeleted { id }`. `reason` is what to notify about: the student gets `assigned`, `updated`, `needs_work`, `accepted`; teachers get `submitted`; `null` means update silently. The list is loaded once per app (`liveConnection.tsx`, `homeworkList.ts`) and updated from events.
 - **Notifications** (`components/LiveNotices.tsx`) appear at the bottom right, one per homework, until closed or followed; not on the page they lead to, and not restored after a reload. The menu counter on "Tareas" shows what waits: for a student "Pendiente" + "Por corregir", for a teacher what waits for review.

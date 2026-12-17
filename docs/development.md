@@ -20,6 +20,14 @@ ngrok http --url=your-name.ngrok-free.app 4173
 
 **Never open `npm run dev` through a tunnel:** it serves the repository's files, including `data/lessons.db`.
 
+## Celebrations gallery
+
+```bash
+npm run celebrations
+```
+
+Opens nothing by itself: go to http://localhost:5198. A button per animation that an exercise plays when it is all correct ([Exercises](exercises.md)), over a made-up exercise, in English, with a dark theme switch. No backend is needed. It is in `client/celebrations/` and is not part of the build.
+
 ## Code style
 
 [Biome](https://biomejs.dev) 2.5.15, one `biome.json` for all packages.
@@ -49,7 +57,7 @@ npm test
 
 ## Dependencies
 
-The workflow `.github/workflows/audit.yml` runs `npm audit --audit-level=high` when a `package.json` or the lock file changes and every Monday; its badge is in the README. Updates are made by hand: look at `npm outdated` now and then, and before merging a change run `npm test`, `npm run typecheck` and `npm run build -w client` (CI does it); read the changelog of a major update.
+The workflow `.github/workflows/audit.yml` runs `npm audit --omit=dev --audit-level=high` (what runs on a server and in a browser) when a `package.json` or the lock file changes and every Monday; its badge is in the README. A second step audits the development tools too (the installer builder of the desktop app) and only reports: some of its advisories have no fix yet. Updates are made by hand: look at `npm outdated` now and then, and before merging a change run `npm test`, `npm run typecheck` and `npm run build -w client` (CI does it); read the changelog of a major update.
 
 ## Releasing
 

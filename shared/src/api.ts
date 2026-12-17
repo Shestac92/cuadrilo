@@ -422,11 +422,26 @@ export interface Presence extends LessonPosition {
   inLesson: boolean;
 }
 
-/** Server → teacher `answer`: a student saved an answer in the class's lesson. */
+/**
+ * Server → teacher `answer`: a student saved an answer. Sent to the teacher of the student's class when it is
+ * on this lesson, and to the teachers watching this student's answers in this lesson (`watch`, below).
+ */
 export interface AnswerEvent {
+  /** Which lesson (older servers did not say: then it is the class's lesson). */
+  lessonId?: number;
   studentId: number;
   blockId: string;
   state: unknown;
+}
+
+/**
+ * Teacher → server `watch` (ack: boolean): the teacher's page shows this student's answers in this lesson
+ * (the review of a homework) and wants their `answer` events as they are saved. One at a time per socket: a new
+ * `watch` replaces the previous, `unwatch` (no payload) ends it, and so does the socket closing.
+ */
+export interface WatchEvent {
+  lessonId: number;
+  studentId: number;
 }
 
 /** Teacher → server `navigate` (soft anchor) and server → student `navigate`. */

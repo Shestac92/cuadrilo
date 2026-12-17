@@ -12,9 +12,11 @@ A teacher connects Claude, ChatGPT or another assistant to their lessons. The as
 
 Without `PUBLIC_URL` the address is `http://localhost:<PORT>`, which assistants cannot reach.
 
-### An application that cannot sign in: a personal access token
+**Always connect through the sign-in (OAuth) first.** It needs nothing copied: the assistant registers itself (or is known by its description, CIMD) and the teacher only confirms, and its tokens are short and renew themselves. A personal access token (below) is only a fallback for an application that cannot do it.
 
-Some applications have no way to start the OAuth sign-in (the Codex app on Windows has no button for it). The teacher makes a token instead: "Asistentes IA" → "Crear un token" → a name and a period (30, 90 or 365 days). The page shows the value of the header once; the application gets it as a header `Authorization: Bearer cuad_…` (in the Codex app: "Encabezados", key `Authorization`, value `Bearer cuad_…`; leave the bearer token variable empty).
+### Fallback: a personal access token
+
+Only if an application has no way to start the OAuth sign-in. The teacher makes a token instead: "Asistentes IA" → "Crear un token" → a name and a period (30, 90 or 365 days). The page shows the value of the header once; the application gets it as a header `Authorization: Bearer cuad_…` (in the Codex app: "Encabezados", key `Authorization`, value `Bearer cuad_…`; leave the bearer token variable empty).
 
 - It is a connection like the others: listed under "Conexiones" with a "token" badge and its end date, ended with "Desconectar" at once, gone when the password changes or the user is deleted. Only the SHA-256 is stored, so a lost token cannot be shown again: make a new one.
 - The same limits as OAuth: valid for `/mcp` and the `lessons` scope only, and only while its owner is still a teacher. Ten tokens per teacher.

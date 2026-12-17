@@ -230,6 +230,39 @@ describe('classes', () => {
     await teacher.call('POST', `/api/classes/${id}/end`);
   });
 
+  // "Mostrar a todos" (ClassPage `showToAll`): the teacher's page sends one `navigate` per student of the class, so
+  // every student's page opens the exercise, not only the one whose answers the teacher is watching.
+  it('show to all: one navigate per student reaches every student of the class', async () => {
+    const eva = await signIn(server, 'eva');
+    const se = await eva.connect();
+    try {
+      const group = (
+        await teacher.call('POST', '/api/groups', {
+          name: 'g-show',
+          studentIds: [server.users.ana, server.users.ben, server.users.eva],
+        })
+      ).body;
+      const started = await teacher.call('POST', '/api/classes', { lessonId: server.lessonId, groupId: group.id });
+      assert.equal(started.status, 201);
+      const students = started.body.students as { id: number }[];
+      assert.equal(students.length, 3);
+
+      const sockets = [sa, sb, se];
+      const seen = sockets.map((socket) => socket.events.filter((e) => e.name === 'navigate').length);
+      const target = { chapterId: 'ch-practica', itemId: 'ex-orden' };
+      for (const student of students) {
+        assert.equal(await emitAck(st, 'navigate', { studentId: student.id, ...target }), true);
+      }
+      for (const [index, socket] of sockets.entries()) {
+        await until(() => socket.events.filter((e) => e.name === 'navigate').length > seen[index]);
+        assert.deepEqual(lastEvent(socket, 'navigate'), target, `student ${index + 1} was taken to the exercise`);
+      }
+      await teacher.call('POST', `/api/classes/${started.body.id}/end`);
+    } finally {
+      eva.close();
+    }
+  });
+
   it('the group and the student keep where their last class stopped; "continue" starts there', async () => {
     const content = (await teacher.call('GET', `/api/lessons/${server.lessonId}`)).body.content as {
       chapters: { id: string; title: string }[];

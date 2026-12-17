@@ -35,6 +35,8 @@ The MCP server lets Claude, ChatGPT or another assistant with custom connectors 
 3. Claude: Settings → Connectors → Add custom connector. ChatGPT: Connectors → your own MCP server. Paste the address.
 4. Sign in as the teacher on the consent page and press *Permitir*.
 
+That sign-in (OAuth) is the way to connect. Only for an application that cannot start it, **Asistentes IA** can make a personal access token to give as a header: a fallback, see [AI assistants](docs/ai-assistants.md#fallback-a-personal-access-token).
+
 Details: [AI assistants](docs/ai-assistants.md).
 
 ## Quick start

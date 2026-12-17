@@ -9,7 +9,13 @@
 - **No statuses.** The widget shows right answers green and wrong ones red; the teacher looks at it. The student declares "done" only for homework, by submitting it. Nothing is saved for a block the student has not touched: its starting state, shuffled order included, is the same for everyone ([Block synchronisation](exercises.md#block-synchronisation)).
 - After a reload answers are restored (`GET /api/lessons/:id/states`).
 
-There are no results pages: the teacher watches answers live on the class page.
+There are no results pages: the teacher watches answers live on the class page, and in the review of a homework.
+
+### Watching answers live
+
+- **In a class:** the server forwards a student's answer (`answer` event with `lessonId`) to the teacher of the student's active class when the class is on that lesson.
+- **In the review of a homework** (`/homework/:id`): the page says `watch { lessonId, studentId }` over the socket and gets the same `answer` events for that student in that lesson, whether or not a class is on (`relayAnswer` in `server/src/live.ts`). One `watch` per socket (a new one replaces the previous), `unwatch` when the page is left; the server forgets it when the socket closes, so a closed tab needs nothing. After a reconnect the page says `watch` again and loads the saved answers again (`client/src/exercises/watchedAnswers.ts`: an answer that came live while a load was on its way is never overwritten by the older saved one). The answers are read-only there and no celebration is shown.
+- Only a teacher may `watch`, an existing student in an existing lesson; nothing else reaches a teacher who is not watching or in that class.
 
 ### Resetting an answer
 

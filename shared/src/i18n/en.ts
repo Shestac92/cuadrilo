@@ -399,7 +399,7 @@ const en: Messages = {
     disconnectText: 'The assistant will lose access to your lessons. You can connect it again whenever you want.',
     tokenTitle: 'Access token',
     tokenHint:
-      'For an application that cannot sign in by itself (for example the Codex app): make a token and give it to the application as the header “Authorization: Bearer …”.',
+      'Only if the assistant cannot sign in by itself (connect it with the address above first): make a token and give it to the application as the header “Authorization: Bearer …”.',
     tokenCreate: 'Make a token',
     tokenName: 'Name',
     tokenNameHint: 'What it is for, for example “Codex on my laptop”',

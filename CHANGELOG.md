@@ -4,9 +4,12 @@ All notable changes to Cuadrilo are written here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-17
+
 ### Added
 
-- Personal access tokens for the MCP server, for an application that cannot sign in with OAuth (the Codex app on Windows has no sign-in button). A teacher makes one under "Asistentes IA" (a name, 30, 90 or 365 days), copies it once and gives it to the application as the header `Authorization: Bearer …`. It is listed with the connections and can be ended at once, works only on `/mcp` for lessons and files, stops when its owner is no longer a teacher, and is gone when the password changes. Ten per teacher.
+- In the review of a homework the teacher sees the student's answers as they are written, as in a class, and can go through the homework with the student while they correct it: no need to wait for the student to send it again. Only for the homework that is open on the teacher's screen; no celebrations there.
+- Personal access tokens for the MCP server, a fallback for an application that cannot sign in with OAuth; connecting through the sign-in stays the way to do it. A teacher makes one under "Asistentes IA" (a name, 30, 90 or 365 days), copies it once and gives it to the application as the header `Authorization: Bearer …`. It is listed with the connections and can be ended at once, works only on `/mcp` for lessons and files, stops when its owner is no longer a teacher, and is gone when the password changes. Ten per teacher.
 
 ## [0.2.2] - 2026-12-17
 
@@ -54,7 +57,8 @@ Desktop demo application based on Electron with demo lesson.
 
 First public release: lesson editor with 21 kinds of blocks, live classes, homework, the translator, the MCP server for AI assistants, and the guide for installing on a server.
 
-[Unreleased]: https://github.com/Shestac92/cuadrilo/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/Shestac92/cuadrilo/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.3
 [0.2.2]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.0

@@ -401,7 +401,7 @@ const es = {
     disconnectText: 'El asistente perderá el acceso a tus lecciones. Podrás volver a conectarlo cuando quieras.',
     tokenTitle: 'Token de acceso',
     tokenHint:
-      'Para una aplicación que no puede iniciar sesión por sí sola (por ejemplo la app de Codex): crea un token y dáselo a la aplicación como encabezado «Authorization: Bearer …».',
+      'Solo si el asistente no puede iniciar sesión por sí solo (conéctalo primero con la dirección de arriba): crea un token y dáselo a la aplicación como encabezado «Authorization: Bearer …».',
     tokenCreate: 'Crear un token',
     tokenName: 'Nombre',
     tokenNameHint: 'Para qué sirve, por ejemplo «Codex en mi portátil»',

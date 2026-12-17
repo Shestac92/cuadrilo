@@ -101,6 +101,7 @@ describe('answers', () => {
       await ana.call('PUT', state('ex-cocina-essay'), { state: { text: 'Hola, ¿qué tal?' } });
       await until(() => !!lastEvent(watching, 'answer'));
       assert.deepEqual(lastEvent(watching, 'answer'), {
+        lessonId: server.lessonId,
         studentId: server.users.ana,
         blockId: 'ex-cocina-essay',
         state: { text: 'Hola, ¿qué tal?' },

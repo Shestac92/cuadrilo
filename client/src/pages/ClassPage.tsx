@@ -506,7 +506,11 @@ function useStudentAnswers(
   useEffect(() => {
     if (!socket) return;
     // Live: the teacher sees the celebration when the student completes an element now.
-    const onAnswer = (event: AnswerEvent) => storeOf(event.studentId).set(event.blockId, event.state, true);
+    const onAnswer = (event: AnswerEvent) => {
+      // A page that also watches a homework gets answers of other lessons too.
+      if (event.lessonId !== undefined && event.lessonId !== lessonId) return;
+      storeOf(event.studentId).set(event.blockId, event.state, true);
+    };
     // Reset by this teacher (here or in another tab) or another one.
     const onReset = (event: AnswerResetEvent) => {
       if (event.lessonId === lessonId) storeOf(event.studentId).remove(event.blockId);

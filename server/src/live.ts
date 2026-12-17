@@ -5,6 +5,7 @@ import type {
   PositionEvent,
   Presence,
   StudentClass,
+  WatchEvent,
 } from '@cuadrilo/shared/api';
 import type { CommentEvent } from '@cuadrilo/shared/comments';
 import type { HighlightsEvent } from '@cuadrilo/shared/highlights';
@@ -33,6 +34,10 @@ import { wheelStore } from './wheelStore';
  *                    call { studentId } (ack), chapter { lessonId, chapterId } (the chapter the teacher
  *                    has open: kept as where the class stopped)
  * Server → teacher:  presence Presence, answer AnswerEvent
+ *
+ * Watching a student's answers outside a class (the review of a homework)
+ * Teacher → server:  watch { lessonId, studentId } (ack: boolean) → answer AnswerEvent for that student in that lesson,
+ *                    as they are saved; one watch per socket (a new one replaces it), unwatch ends it
  * Server → student:  class StudentClass | null, navigate { chapterId, itemId }, call { lessonId }
  * Server → both:     board BoardEvent (a new line on the class's board, see board/router.ts),
  *                    boardRemoved BoardRemovedEvent (the teacher deleted a line)
@@ -58,6 +63,8 @@ const HOUSEKEEPING_MS = Number(process.env.HOUSEKEEPING_MS) || 60 * 1000;
 
 const teacherRoom = (teacherId: number) => `teacher:${teacherId}`;
 const studentRoom = (studentId: number) => `student:${studentId}`;
+/** The teachers' pages that show this student's answers in this lesson (watch). */
+const watchRoom = (lessonId: number, studentId: number) => `watch:${lessonId}:${studentId}`;
 const TEACHERS_ROOM = 'teachers';
 
 let namespace: Namespace | undefined;
@@ -104,12 +111,16 @@ export function sendClassStateToStudents(studentIds: number[]): void {
   }
 }
 
-/** A student saved an answer: shown live to the teacher if it is in their class's lesson. */
+/**
+ * A student saved an answer: shown live to the teacher if it is in their class's lesson, and to the teachers
+ * watching this student in this lesson (one event per socket, even if it is in both).
+ */
 export function relayAnswer(lessonId: number, studentId: number, blockId: string, state: unknown): void {
   const cls = db.getActiveClassOfStudent(studentId);
-  if (!cls || cls.lesson_id !== lessonId) return;
-  const event: AnswerEvent = { studentId, blockId, state };
-  namespace?.to(teacherRoom(cls.teacher_id)).emit('answer', event);
+  const rooms = [watchRoom(lessonId, studentId)];
+  if (cls && cls.lesson_id === lessonId) rooms.push(teacherRoom(cls.teacher_id));
+  const event: AnswerEvent = { lessonId, studentId, blockId, state };
+  namespace?.to(rooms).emit('answer', event);
 }
 
 /** The highlights of a student's answer changed: to the student's pages and every teacher's. */
@@ -264,6 +275,28 @@ function onTeacher(socket: Socket, teacherId: number): void {
   const active = db.getActiveClassOfTeacher(teacherId);
   if (active) db.touchClassTeacher(active.id);
   onWheel(socket, () => db.getActiveClassOfTeacher(teacherId));
+
+  // The review of a homework: this student's answers in this lesson, live. One at a time; the room goes with the socket.
+  let watching: string | undefined;
+  const stopWatching = () => {
+    if (watching) void socket.leave(watching);
+    watching = undefined;
+  };
+  socket.on('watch', (payload: unknown, ack?: (ok: boolean) => void) => {
+    const { lessonId, studentId } = (payload ?? {}) as Partial<WatchEvent>;
+    const ok =
+      Number.isInteger(lessonId) &&
+      Number.isInteger(studentId) &&
+      !!db.getLesson(lessonId as number) &&
+      db.getUser(studentId as number)?.role === 'student';
+    stopWatching();
+    if (ok) {
+      watching = watchRoom(lessonId as number, studentId as number);
+      void socket.join(watching);
+    }
+    reply(ack, ok);
+  });
+  socket.on('unwatch', stopWatching);
 
   /** The teacher's class with this student in it, if any. */
   const classWith = (studentId: number) => {

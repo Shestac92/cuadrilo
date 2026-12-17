@@ -248,4 +248,44 @@ describe('assistants: OAuth', () => {
       'the document names another client_id',
     );
   });
+
+  // A server that cannot reach the clients' sites (ChatGPT's refuses some hosts' addresses) turns CIMD off with
+  // OAUTH_CIMD=0: not announced, a document URL is not fetched, and clients registering themselves (DCR) still work.
+  it('OAUTH_CIMD=0: CIMD is not announced nor used, DCR works', async () => {
+    const off = await startServer({ serverEnv: { OAUTH_CIMD: '0' } });
+    try {
+      const as = await fetch(`${off.base}/.well-known/oauth-authorization-server`).then((r) => r.json());
+      assert.equal(as.client_id_metadata_document_supported, false);
+
+      const query = (clientId: string) =>
+        new URLSearchParams({
+          response_type: 'code',
+          client_id: clientId,
+          redirect_uri: REDIRECT,
+          code_challenge: pkce().challenge,
+          code_challenge_method: 'S256',
+          scope: 'lessons',
+          resource: `${off.base}/mcp`,
+        });
+      const document = await fetch(`${off.base}/oauth/authorize?${query(documentUrl)}`, { redirect: 'manual' });
+      assert.equal(document.status, 400, 'a document URL is not fetched, though it is served and valid');
+      assert.equal(((await document.json()) as { error: string }).error, 'invalid_client');
+
+      const registered = await fetch(`${off.base}/oauth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_name: 'DCR assistant',
+          redirect_uris: [REDIRECT],
+          token_endpoint_auth_method: 'none',
+        }),
+      });
+      const { client_id } = (await registered.json()) as { client_id: string };
+      const authorize = await fetch(`${off.base}/oauth/authorize?${query(client_id)}`, { redirect: 'manual' });
+      assert.equal(authorize.status, 302);
+      assert.match(authorize.headers.get('location') ?? '', /\/oauth\/consent\?request=/);
+    } finally {
+      await off.stop();
+    }
+  });
 });

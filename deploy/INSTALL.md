@@ -12,7 +12,7 @@ CAPITALS with your own values, paste it.
 | `YOUR_DOMAIN` | your domain, without `https://` (for example `classes.example.com`) |
 | `SERVER_IP` | the public IP address of the server |
 | `Shestac92/cuadrilo` | the address of the repository on GitHub |
-| `VERSION` | a release of the platform (for example `v0.2.1`), or `main` for the latest code |
+| `VERSION` | a release of the platform (for example `v0.2.2`), or `main` for the latest code |
 
 ## 0. What you need
 
@@ -233,7 +233,7 @@ runuser -u cuadrilo -- npm run create-teacher -w server -- LOGIN
 
 Open `https://YOUR_DOMAIN` and sign in with `LOGIN` and that password. The teacher adds the students in the app.
 
-To let an AI assistant (Claude, ChatGPT) create lessons: in the app open **Asistentes IA** in the teacher's menu, copy the address `https://YOUR_DOMAIN/mcp` and add it as a custom connector (Claude: Settings → Connectors → Add custom connector; ChatGPT: Connectors). Details: [How to connect an assistant](../docs/ai-assistants.md#how-to-connect-an-assistant).
+To let an AI assistant (Claude, ChatGPT) create lessons: in the app open **Asistentes IA** in the teacher's menu, copy the address `https://YOUR_DOMAIN/mcp` and add it as a custom connector (Claude: Settings → Connectors → Add custom connector; ChatGPT: Connectors). Details: [How to connect an assistant](../docs/ai-assistants.md#how-to-connect-an-assistant). If connecting fails with `Invalid client_id` and `curl -s -o /dev/null -w "%{http_code}\n" https://chatgpt.com/oauth/client.json` on the server answers 403, add `OAUTH_CIMD=0` to `/opt/cuadrilo/.env` and `sudo systemctl restart cuadrilo`, then connect again.
 
 ## 14. Check that it survives a reboot
 

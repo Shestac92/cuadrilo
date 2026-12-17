@@ -14,7 +14,7 @@ import type { Response } from 'express';
 
 import * as db from '../db';
 import { fetchClientMetadataDocument, isClientMetadataDocumentUrl } from './clientMetadataDocument';
-import { ISSUER_URL, LESSONS_SCOPE, MCP_RESOURCE_URL } from './config';
+import { cimdEnabled, ISSUER_URL, LESSONS_SCOPE, MCP_RESOURCE_URL } from './config';
 
 /**
  * OAuth 2.1 for the MCP server, on SQLite: a teacher connects an AI assistant
@@ -59,7 +59,7 @@ const clientName = (client: OAuthClientInformationFull) =>
 /** Registered clients: CIMD (fetched by their URL id) or self-registered (DCR, stored). */
 const clientsStore: OAuthRegisteredClientsStore = {
   async getClient(clientId) {
-    if (isClientMetadataDocumentUrl(clientId)) return fetchClientMetadataDocument(clientId);
+    if (cimdEnabled() && isClientMetadataDocumentUrl(clientId)) return fetchClientMetadataDocument(clientId);
     const stored = db.getOAuthClient(clientId);
     return stored ? (JSON.parse(stored) as OAuthClientInformationFull) : undefined;
   },

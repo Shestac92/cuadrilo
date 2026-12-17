@@ -13,7 +13,7 @@ import * as db from '../db';
 import { notFound, parseId, wrap } from '../http';
 import { t } from '../i18n';
 import { PLATFORM_NAME } from '../platform';
-import { ISSUER_URL, LESSONS_SCOPE, MCP_RESOURCE_URL } from './config';
+import { cimdEnabled, ISSUER_URL, LESSONS_SCOPE, MCP_RESOURCE_URL } from './config';
 import {
   approveAuthorizationRequest,
   denyAuthorizationRequest,
@@ -38,7 +38,7 @@ const authorizationServerMetadata: OAuthMetadata & Record<string, unknown> = {
   token_endpoint_auth_methods_supported: ['none', 'client_secret_post'],
   revocation_endpoint_auth_methods_supported: ['none', 'client_secret_post'],
   scopes_supported: [LESSONS_SCOPE],
-  client_id_metadata_document_supported: true,
+  client_id_metadata_document_supported: cimdEnabled(),
   authorization_response_iss_parameter_supported: true,
 };
 

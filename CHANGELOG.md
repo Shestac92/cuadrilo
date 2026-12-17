@@ -4,6 +4,12 @@ All notable changes to Cuadrilo are written here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-17
+
+### Added
+
+- `OAUTH_CIMD=0` in `.env` turns off the client descriptions that ChatGPT and Claude identify themselves by (CIMD). For a server their sites refuse to answer (`curl https://chatgpt.com/oauth/client.json` on the server gives 403), where connecting failed with `Invalid client_id`: assistants then register themselves (DCR). On by default.
+
 ## [0.2.1] - 2026-12-17
 
 ### Added
@@ -44,7 +50,8 @@ Desktop demo application based on Electron with demo lesson.
 
 First public release: lesson editor with 21 kinds of blocks, live classes, homework, the translator, the MCP server for AI assistants, and the guide for installing on a server.
 
-[Unreleased]: https://github.com/Shestac92/cuadrilo/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/Shestac92/cuadrilo/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Shestac92/cuadrilo/releases/tag/v0.1.0

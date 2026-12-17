@@ -13,6 +13,7 @@ cp .env.example .env
 | `PORT` | backend port | `8080` |
 | `APP_LANG` | interface language, `es` or `en` (fixed when the client is built) | `es` |
 | `PUBLIC_URL` | the address assistants reach the server at, no trailing `/`; OAuth and the MCP address are built from it | `http://localhost:<PORT>` |
+| `OAUTH_CIMD` | `0` stops announcing and fetching the client descriptions that ChatGPT and Claude identify themselves by (CIMD); assistants register themselves instead. For a server their sites refuse (an `Invalid client_id` error when connecting, `curl https://chatgpt.com/oauth/client.json` on the server answers 403) | on |
 | `PLATFORM_NAME` | the platform's name: title, header, login, notices, assistants, privacy policy | `Cuadrilo` |
 | `FAVICON` | path of a `.ico`, `.svg` or `.png` for the tab icon (relative to the repository root), copied in at client build; a missing file stops the build | the platform's icon |
 | `CONTROLLER_NAME`, `CONTROLLER_CONTACT`, `HOST_NAME`, `HOSTING_COUNTRY`, `TRANSFER_NOTE` | fill the privacy policy (`docs/privacy.<code>.md`, shown at `/privacy`, also signed out; one file per language, `?lang=ru`). Read at client build, which warns about missing ones | none |

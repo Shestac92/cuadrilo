@@ -79,6 +79,12 @@ describe('celebrations', () => {
     );
   });
 
+  // The star bursts and the stick and the sweets fade: the rope was the one thing left hanging over the exercise.
+  it('leave no piñata rope behind', () => {
+    assert.match(section, /\.ex-pinata-rope \{[^}]*animation: ex-pinata-rope [^}]*forwards/);
+    assert.match(section, /@keyframes ex-pinata-rope \{[\s\S]*?100% \{\s*opacity: 0;/);
+  });
+
   it('are drawn above the word bank and take no clicks', () => {
     const bank = zIndexOf('.ex-drag-gaps .word-bank');
     for (const selector of ['.ex-confetti', '.ex-celebrate']) {

@@ -4,6 +4,10 @@ All notable changes to Cuadrilo are written here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- The piñata celebration left its rope hanging over the exercise after the piñata burst.
+
 ## [0.2.3] - 2026-12-17
 
 ### Added

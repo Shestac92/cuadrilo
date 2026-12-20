@@ -2910,6 +2910,21 @@
   width: 2px;
   height: 80px;
   background: #a98467;
+  animation: ex-pinata-rope 2.4s ease-in forwards;
+}
+
+/* Let go by the burst, it jumps up and is gone with the rest. */
+@keyframes ex-pinata-rope {
+  0%,
+  64% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
 }
 
 /* The centre of the star, at the end of the rope. It swells and is gone when it bursts. */
